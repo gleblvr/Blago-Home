@@ -93,6 +93,7 @@ try {
     await page.waitForFunction(({selector,expected})=>JSON.stringify([...document.querySelectorAll(selector)].map(n=>n.textContent))===JSON.stringify(expected),{selector,expected});
     if (new URL(page.url()).pathname!==target) throw Error('Unexpected redirect: '+target);
     if (await page.locator('link[rel="canonical"]').getAttribute('href') !== url) throw Error('Runtime canonical mismatch: '+target);
+    if (await page.locator('.language-menu-button').count() !== 1 || await page.locator('.language-menu-options').count() !== 1) throw Error('Duplicate language controls: '+target);
     const menu = page.locator('#menu');
     if(await menu.isVisible()){
       await menu.click();
