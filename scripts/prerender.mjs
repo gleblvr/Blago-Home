@@ -1,0 +1,71 @@
+// Generate static snapshots using the existing browser renderer.
+// Run with Playwright installed: node scripts/prerender.mjs
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+const root = resolve('.');
+const origin = 'https://blago-home.co.il';
+const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
+const server = createServer(async (req,res)=>{
+  try {
+    const url = new URL(req.url,'http://localhost');
+    const path = resolve(root,'.'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':''));
+    if (!path.startsWith(root+sep)) throw Error('Invalid path');
+    const body = await readFile(path);
+    res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'});res.end(body);
+  } catch {res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const local = 'http://127.0.0.1:'+server.address().port;
+let browser;
+try {
+  browser = await chromium.launch({headless:true});
+  const page = await browser.newPage();
+  const urls = [];
+  for (const section of ['','business/']) for (const lang of ['he','en','ru']) {
+    const source = '/'+section+'?lang='+lang;
+    const response = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
+    await page.goto(local+source);
+    const data = await response;
+    if (!data.ok()) throw Error('Catalog request failed: '+data.status());
+    const properties = (await data.json()).filter(p=>p.visible);
+    await page.waitForFunction(n=>document.querySelectorAll('#cards article').length===n,properties.length);
+    for (const id of [null,...properties.map(p=>p.id)]) {
+      if(id!==null){
+        await page.goto(local+source+'&property='+encodeURIComponent(id));
+        await page.waitForSelector('main .tour-detail, main .detail');
+        if (!(await page.locator('main .tour-gallery, main .gallery').count())) throw Error('Property not rendered: '+id);
+      }
+      const target = '/'+section+'static/'+lang+'/'+(id===null?'':encodeURIComponent(id)+'/');
+      const html = await page.evaluate(({origin,target,source,id,local})=>{
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('script:not([type="application/ld+json"])').forEach(n=>n.remove());
+        let base=clone.querySelector('base');if(!base){base=document.createElement('base');clone.querySelector('head').prepend(base);}
+        base.href=origin+'/';
+        clone.querySelectorAll('[href],[src]').forEach(n=>{
+          if(n===base)return;
+          for(const attr of ['href','src'])if(n.hasAttribute(attr)){
+            const value=n.getAttribute(attr);
+            if(value.startsWith('#')||/^(tel:|mailto:|data:)/i.test(value))continue;
+            const u=new URL(value,document.baseURI);
+            if(u.origin===local) n.setAttribute(attr,origin+u.pathname+u.search+u.hash);
+          }
+        });
+        clone.querySelector('link[rel="canonical"]').href=origin+target;
+        clone.querySelectorAll('link[hreflang]').forEach(n=>{n.href=origin+target.replace(/\/static\/(he|en|ru)\//,'/static/'+(n.hreflang==='x-default'?'he':n.hreflang)+'/');});
+        // Keep the original interactive experience for JavaScript-enabled visitors.
+        const redirect=document.createElement('script');
+        redirect.textContent='location.replace('+JSON.stringify(origin+source+(id===null?'':'&property='+encodeURIComponent(id)))+'+location.hash);';
+        clone.querySelector('head').append(redirect);
+        return '<!doctype html>\n'+clone.outerHTML;
+      },{origin,target,source,id,local});
+      const dir=resolve(root,'.'+target);
+      if(!dir.startsWith(root+sep))throw Error('Invalid output path');
+      await mkdir(dir,{recursive:true});await writeFile(resolve(dir,'index.html'),html);
+      urls.push(origin+target);
+    }
+  }
+  await writeFile('prerender-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+u.replaceAll('&','&amp;')+'</loc></url>').join('\n')+'\n</urlset>\n');
+  console.log('Generated '+urls.length+' pages');
+} finally {await browser?.close();await new Promise(r=>server.close(r));}
