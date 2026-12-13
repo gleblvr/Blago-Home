@@ -44,24 +44,26 @@ try {
       const target = '/'+section+'static/'+lang+'/'+(id===null?'':encodeURIComponent(id)+'/');
       const html = await page.evaluate(({origin,target,source,id,local})=>{
         const clone = document.documentElement.cloneNode(true);
-        clone.querySelectorAll('script:not([type="application/ld+json"])').forEach(n=>n.remove());
+        
         let base=clone.querySelector('base');if(!base){base=document.createElement('base');clone.querySelector('head').prepend(base);}
-        base.href=origin+'/';
+        base.href='/';
         clone.querySelectorAll('[href],[src]').forEach(n=>{
           if(n===base)return;
           for(const attr of ['href','src'])if(n.hasAttribute(attr)){
             const value=n.getAttribute(attr);
             if(value.startsWith('#')||/^(tel:|mailto:|data:)/i.test(value))continue;
             const u=new URL(value,document.baseURI);
-            if(u.origin===local) n.setAttribute(attr,origin+u.pathname+u.search+u.hash);
+            if(u.origin===local) {
+              const lang=u.searchParams.get('lang');
+              const property=u.searchParams.get('property');
+              if(attr==='href' && ['he','en','ru'].includes(lang) && ['/','/business/'].includes(u.pathname)) n.setAttribute(attr,u.pathname+'static/'+lang+'/'+(property?encodeURIComponent(property)+'/':'')+u.hash);
+              else n.setAttribute(attr,u.pathname+u.search+u.hash);
+            }
           }
         });
         clone.querySelector('link[rel="canonical"]').href=origin+target;
         clone.querySelectorAll('link[hreflang]').forEach(n=>{n.href=origin+target.replace(/\/static\/(he|en|ru)\//,'/static/'+(n.hreflang==='x-default'?'he':n.hreflang)+'/');});
-        // Keep the original interactive experience for JavaScript-enabled visitors.
-        const redirect=document.createElement('script');
-        redirect.textContent='location.replace('+JSON.stringify(origin+source+(id===null?'':'&property='+encodeURIComponent(id)))+'+location.hash);';
-        clone.querySelector('head').append(redirect);
+        const og=clone.querySelector('meta[property="og:url"]'); if(og) og.content=origin+target;
         return '<!doctype html>\n'+clone.outerHTML;
       },{origin,target,source,id,local});
       const dir=resolve(root,'.'+target);
