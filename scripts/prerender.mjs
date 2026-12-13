@@ -66,6 +66,13 @@ try {
         });
         clone.querySelector('link[rel="canonical"]').href=origin+target;
         clone.querySelectorAll('link[hreflang]').forEach(n=>{n.href=origin+target.replace(/\/static\/(he|en|ru)\//,'/static/'+(n.hreflang==='x-default'?'he':n.hreflang)+'/');});
+        if(id!==null){
+          const name=clone.querySelector('main h1')?.textContent.trim();
+          const description=clone.querySelector('.tour-detail-copy p, .detail-info p')?.textContent.trim();
+          const image=[...clone.querySelectorAll('main .tour-gallery img, main .gallery img')].map(n=>new URL(n.getAttribute('src'),origin).href).filter(u=>u.startsWith('https://'));
+          const schema={'@context':'https://schema.org','@type':'Apartment','@id':origin+target+'#apartment',url:origin+target,name,description,image,address:{'@type':'PostalAddress',addressLocality:'Eilat',addressCountry:'IL'}};
+          const node=document.createElement('script');node.type='application/ld+json';node.textContent=JSON.stringify(schema).replaceAll('<','\\u003c');clone.querySelector('head').append(node);
+        }
         const og=clone.querySelector('meta[property="og:url"]'); if(og) og.content=origin+target;
         return '<!doctype html>\n'+clone.outerHTML;
       },{origin,target,source,id,local});
@@ -86,6 +93,10 @@ try {
     const selector = detail ? 'main h1' : '#cards article';
     const count = await raw.locator(selector).count();
     if (detail && count!==1) throw Error('Missing detail: '+target);
+    if(detail){
+      const schemas=await raw.locator('script[type="application/ld+json"]').allTextContents();
+      if(!schemas.some(s=>{const v=JSON.parse(s);return v['@type']==='Apartment' && v.name && v.url===url;}))throw Error('Missing apartment schema: '+target);
+    }
     const expected = await raw.locator(selector).allTextContents();
     const liveResponse = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
     await page.goto(local+target);
