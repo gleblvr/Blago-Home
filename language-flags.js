@@ -3,6 +3,7 @@
   const select = document.getElementById('language-select');
   if (!select) return;
   const switcher = select.closest('.language-switcher');
+  switcher.querySelectorAll('.language-menu-button, .language-menu-options').forEach(node => node.remove());
   const labels = {ru: 'RU', en: 'EN', he: 'עברית'};
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'language-menu-button';
