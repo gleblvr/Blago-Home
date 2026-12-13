@@ -101,9 +101,12 @@ try {
     }
     const language = target.match(/\/static\/(he|en|ru)\//)[1];
     const next = language==='en'?'ru':'en';
+    const switchedResponse = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
     await page.locator('#language-select').selectOption(next);
     await page.waitForURL(local+target.replace('/static/'+language+'/','/static/'+next+'/'));
+    if (!(await switchedResponse).ok()) throw Error('Language catalog request failed: '+target);
   }
+  await page.unrouteAll({behavior:'wait'});
   await nojs.close();
   console.log('Verified static and interactive routes: '+urls.length);
   await writeFile('prerender-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+u.replaceAll('&','&amp;')+'</loc></url>').join('\n')+'\n</urlset>\n');
