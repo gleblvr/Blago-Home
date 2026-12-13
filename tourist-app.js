@@ -26,6 +26,21 @@ function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.documentElement.dir = currentLanguage === 'he' ? 'rtl' : 'ltr';
   document.title = dictionary.pageTitle;
+  const seoUrl = new URL("https://blago-home.co.il/");
+  seoUrl.searchParams.set('lang', currentLanguage);
+  const propertyId = new URLSearchParams(location.search).get('property');
+  if (propertyId) seoUrl.searchParams.set('property', propertyId);
+  document.querySelector('link[rel="canonical"]').href = seoUrl.href;
+  document.querySelectorAll('link[hreflang]').forEach(link => {
+    const alternate = new URL(seoUrl);
+    alternate.searchParams.set('lang', link.hreflang === 'x-default' ? 'he' : link.hreflang);
+    link.href = alternate.href;
+  });
+  for (const [key, value] of Object.entries({'og:title':dictionary.pageTitle,'og:description':dictionary.metaDescription,'og:url':seoUrl.href,'og:locale':{he:'he_IL',en:'en_US',ru:'ru_RU'}[currentLanguage]})) {
+    let meta = document.querySelector('meta[property="'+key+'"]');
+    if (!meta) { meta = document.createElement('meta'); meta.setAttribute('property',key); document.head.append(meta); }
+    meta.content = value;
+  }
   document.querySelector('meta[name="description"]').content = dictionary.metaDescription;
   document.querySelectorAll('[data-i18n]').forEach(node => { const value = dictionary[node.dataset.i18n]; if (value !== undefined && !Array.isArray(value)) node.textContent = value; });
   document.querySelectorAll('[data-i18n-html]').forEach(node => { const value = dictionary[node.dataset.i18nHtml]; if (value !== undefined) node.innerHTML = value; });
