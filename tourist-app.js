@@ -7,7 +7,6 @@ const languageLabels = {he: 'בחירת שפה', en: 'Choose language', ru: 'В�
 const staticRoute = location.pathname.match(/^\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
 const propertyParam = () => (staticRoute ? staticProperty : new URLSearchParams(location.search).get('property')) || (staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null);
 const staticUrl = (lang,id,section="/") => section+'static/'+lang+'/'+(id?encodeURIComponent(id)+'/':'');
-const staticRoute = location.pathname.match(/^\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
 const staticProperty = staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null;
 const staticPath = (language, id = null) => '/static/' + language + '/' + (id ? encodeURIComponent(id) + '/' : '');
 let currentLanguage = getInitialLanguage();
