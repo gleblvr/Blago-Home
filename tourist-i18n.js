@@ -1,7 +1,7 @@
 'use strict';
 window.BLAGO_TOURIST_I18N = {
   he: {
-    pageTitle: 'BLAGO home — דירות נופש באילת', metaDescription: 'דירות נופש נוחות באילת לחופשה ליד הים.',
+    pageTitle:"דירות נופש באילת | BLAGO home",metaDescription:"דירות נופש באילת למשפחות, זוגות וחברים. דירות מאובזרות עם מטבח, אינטרנט וכניסה נפרדת. פנו ישירות לבדיקת זמינות ומחירים.",
     demo: 'גרסת הדגמה · הזמנות עדיין אינן פעילות', brandSubtitle: 'החופשה שלכם מתחילה כאן', brandHome: 'BLAGO home — דף הבית', openMenu: 'פתיחת תפריט',
     navHome: 'ראשי', navProperties: 'הדירות שלנו', navAbout: 'למה אנחנו', navEilat: 'על אילת', navContacts: 'יצירת קשר', business: 'לחברות', businessWorkers: 'לעובדים זרים', book: 'לבחירת דירה',
     heroEyebrow: 'חופשה באילת', heroTitle: 'אילת', heroSubtitle: 'שמש. ים. החופשה המושלמת שלכם.', heroText: 'דירות נוחות עם כניסה נפרדת וחצר פרטית בלב אילת.',
@@ -15,7 +15,7 @@ window.BLAGO_TOURIST_I18N = {
     priceRequest: 'מחיר וזמינות לפי תאריכים', details: 'לפרטים נוספים ←', amenities: ['Wi-Fi','מטבח','מכונת כביסה'], back: 'כל הדירות →', notFound: 'הדירה לא נמצאה', notFoundText: 'ייתכן שהדירה הוסרה מהאתר.', about: 'על הדירה', detailEyebrow: 'דירת נופש באילת', demoDetail: 'גרסת הדגמה. הזמנות עדיין אינן פעילות.', chooseDates: 'בדיקת זמינות'
   },
   en: {
-    pageTitle: 'BLAGO home — holiday apartments in Eilat', metaDescription: 'Comfortable holiday apartments in Eilat for a relaxing stay by the Red Sea.',
+    pageTitle:"Holiday apartments in Eilat | BLAGO home",metaDescription:"Furnished holiday apartments in Eilat, Israel, for families, couples and friends. Contact us directly for availability and prices.",
     demo: 'Demo version · bookings are not yet available', brandSubtitle: 'YOUR HOLIDAY STARTS HERE', brandHome: 'BLAGO home — home page', openMenu: 'Open menu',
     navHome: 'Home', navProperties: 'Our apartments', navAbout: 'Why us', navEilat: 'About Eilat', navContacts: 'Contact', business: 'For business', businessWorkers: 'For foreign workers', book: 'Choose an apartment',
     heroEyebrow: 'A holiday in Eilat', heroTitle: 'Eilat', heroSubtitle: 'Sun. Sea. Your perfect getaway.', heroText: 'Comfortable apartments with private entrances and yards in Eilat.',
@@ -29,7 +29,7 @@ window.BLAGO_TOURIST_I18N = {
     priceRequest: 'Price and availability for your dates', details: 'View details →', amenities: ['Wi-Fi','Kitchen','Washing machine'], back: '← All apartments', notFound: 'Apartment not found', notFoundText: 'It may no longer be published.', about: 'About the apartment', detailEyebrow: 'Holiday apartment in Eilat', demoDetail: 'Demo version. Booking is not yet available.', chooseDates: 'Check availability'
   },
   ru: {
-    pageTitle: 'BLAGO home — квартиры для отдыха в Эйлате', metaDescription: 'Уютные квартиры для посуточной аренды и отдыха у Красного моря в Эйлате.',
+    pageTitle:"Посуточная аренда квартир в Эйлате | BLAGO home",metaDescription:"Квартиры для отдыха в Эйлате, Израиль, для семей, пар и друзей. Оборудованное жильё. Узнайте цены и доступность напрямую.",
     demo: 'Демонстрационная версия · бронирование пока не работает', brandSubtitle: 'ВАШ ОТДЫХ НАЧИНАЕТСЯ ЗДЕСЬ', brandHome: 'BLAGO home — главная', openMenu: 'Открыть меню',
     navHome: 'Главная', navProperties: 'Наши квартиры', navAbout: 'Почему мы', navEilat: 'Об Эйлате', navContacts: 'Контакты', business: 'Для бизнеса', businessWorkers: 'Для иностранных рабочих', book: 'Выбрать жильё',
     heroEyebrow: 'Отдых в Эйлате', heroTitle: 'Эйлат', heroSubtitle: 'Солнце. Море. Ваш идеальный отдых.', heroText: 'Уютные квартиры с отдельным входом и собственным двором в Эйлате.',
