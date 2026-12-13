@@ -5,8 +5,11 @@ const translations = window.BLAGO_TOURIST_I18N;
 const supportedLanguages = ['he', 'en', 'ru'];
 const languageLabels = {he: 'בחירת שפה', en: 'Choose language', ru: 'Выбор языка'};
 const staticRoute = location.pathname.match(/^\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
-const propertyParam = () => new URLSearchParams(location.search).get('property') || (staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null);
+const propertyParam = () => (staticRoute ? staticProperty : new URLSearchParams(location.search).get('property')) || (staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null);
 const staticUrl = (lang,id,section="/") => section+'static/'+lang+'/'+(id?encodeURIComponent(id)+'/':'');
+const staticRoute = location.pathname.match(/^\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
+const staticProperty = staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null;
+const staticPath = (language, id = null) => '/static/' + language + '/' + (id ? encodeURIComponent(id) + '/' : '');
 let currentLanguage = getInitialLanguage();
 let propertiesData = null;
 const t = key => translations[currentLanguage][key] ?? translations.he[key] ?? key;
@@ -14,6 +17,7 @@ const safeUrl = value => { try { const url = new URL(value, location.href); retu
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 
 function getInitialLanguage() {
+  if (staticRoute) return staticRoute[1];
   const queryLanguage = new URLSearchParams(location.search).get('lang');
   if (staticRoute) return staticRoute[1];
   if (supportedLanguages.includes(queryLanguage)) return queryLanguage;
@@ -35,6 +39,7 @@ function applyLanguage() {
   const propertyId = propertyParam();
   if (propertyId) seoUrl.searchParams.set('property', propertyId);
   if (staticRoute) { seoUrl.pathname = staticUrl(currentLanguage,propertyId); seoUrl.search = ''; }
+  if (staticRoute) { seoUrl.pathname = staticPath(currentLanguage, propertyId); seoUrl.search = ''; }
   document.querySelector('link[rel="canonical"]').href = seoUrl.href;
   document.querySelectorAll('link[hreflang]').forEach(link => {
     const alternate = new URL(seoUrl);
@@ -50,7 +55,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(node => { const value = dictionary[node.dataset.i18n]; if (value !== undefined && !Array.isArray(value)) node.textContent = value; });
   document.querySelectorAll('[data-i18n-html]').forEach(node => { const value = dictionary[node.dataset.i18nHtml]; if (value !== undefined) node.innerHTML = value; });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => { const value = dictionary[node.dataset.i18nAria]; if (value !== undefined) node.setAttribute('aria-label', value); });
-  document.querySelectorAll('[data-brand-link]').forEach(node => { node.href = '?lang=' + currentLanguage; node.setAttribute('aria-label', dictionary.brandHome); });
+  document.querySelectorAll('[data-brand-link]').forEach(node => { node.href = staticRoute ? staticPath(currentLanguage) : '?lang=' + currentLanguage; node.setAttribute('aria-label', dictionary.brandHome); });
   document.querySelectorAll('[data-business-link]').forEach(node => { node.href = 'business/?lang=' + currentLanguage; });
   document.getElementById('menu').setAttribute('aria-label', dictionary.openMenu);
   const languageSelect = document.getElementById('language-select');
@@ -146,7 +151,7 @@ function renderDetail(properties, id) {
   const property = properties.find(item => item.id === id);
   const main = document.querySelector('main'); main.replaceChildren();
   const section = el('section', undefined, 'tour-detail tour-wrap');
-  const back = el('a', t('back'), 'tour-back'); back.href = '?lang=' + currentLanguage + '#properties'; if (staticRoute) back.href = staticUrl(currentLanguage,null)+'#properties'; section.append(back);
+  const back = el('a', t('back'), 'tour-back'); back.href = (staticRoute ? staticPath(currentLanguage) : '?lang=' + currentLanguage) + '#properties'; if (staticRoute) back.href = staticUrl(currentLanguage,null)+'#properties'; section.append(back);
   if (!property) { section.append(el('h1', t('notFound')), el('p', t('notFoundText'))); main.append(section); return; }
   const name = localizeProperty(property, 'name') || property.name;
   document.title = name + ' — BLAGO home';
@@ -161,6 +166,7 @@ function renderDetail(properties, id) {
 
 async function setLanguage(language) {
   if (!supportedLanguages.includes(language)) return;
+  if (staticRoute) { location.assign(staticPath(language, staticProperty) + location.hash); return; }
   currentLanguage = language;
   try { localStorage.setItem('blagoTouristLanguage', language); } catch {}
   if (staticRoute) { location.assign(staticUrl(language,propertyParam())+location.hash); return; }
