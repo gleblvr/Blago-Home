@@ -8,7 +8,6 @@ const isBusinessPage = location.pathname.includes('/business/');
 const staticRoute = location.pathname.match(/^\/business\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
 const propertyParam = () => (staticRoute ? staticProperty : new URLSearchParams(location.search).get('property')) || (staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null);
 const staticUrl = (lang,id,section="/business/") => section+'static/'+lang+'/'+(id?encodeURIComponent(id)+'/':'');
-const staticRoute = location.pathname.match(/^\/business\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
 const staticProperty = staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null;
 const staticPath = (language, id = null) => '/business/static/' + language + '/' + (id ? encodeURIComponent(id) + '/' : '');
 let currentLanguage = getInitialLanguage();
