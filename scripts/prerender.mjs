@@ -23,6 +23,10 @@ try {
   browser = await chromium.launch({headless:true});
   const page = await browser.newPage();
   const urls = [];
+  await page.route('**/rest/v1/website_properties?*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, headers:{...response.headers(),'access-control-allow-origin':'*'}});
+  });
   for (const section of ['','business/']) for (const lang of ['he','en','ru']) {
     const source = '/'+section+'?lang='+lang;
     const response = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
@@ -30,7 +34,7 @@ try {
     const data = await response;
     if (!data.ok()) throw Error('Catalog request failed: '+data.status());
     const properties = (await data.json()).filter(p=>p.visible);
-    await page.waitForFunction(n=>document.querySelectorAll('#cards article').length===n,properties.length);
+    await page.waitForFunction(n=>document.querySelectorAll('#cards article').length===n && (n>0 || !document.querySelector('#cards .loading')),properties.length);
     for (const id of [null,...properties.map(p=>p.id)]) {
       if(id!==null){
         await page.goto(local+source+'&property='+encodeURIComponent(id));
