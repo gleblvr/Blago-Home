@@ -2,7 +2,7 @@
 // Run with Playwright installed: node scripts/prerender.mjs
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 const root = resolve('.');
 const origin = 'https://blago-home.co.il';
@@ -23,6 +23,9 @@ try {
   browser = await chromium.launch({headless:true});
   const page = await browser.newPage();
   const urls = [];
+  // Remove obsolete generated property routes before rebuilding.
+  await rm(resolve(root,'static'),{recursive:true,force:true});
+  await rm(resolve(root,'business/static'),{recursive:true,force:true});
   await page.route('**/rest/v1/website_properties?*', async route => {
     const response = await route.fetch();
     await route.fulfill({response, headers:{...response.headers(),'access-control-allow-origin':'*'}});
@@ -84,9 +87,12 @@ try {
     const count = await raw.locator(selector).count();
     if (detail && count!==1) throw Error('Missing detail: '+target);
     const expected = await raw.locator(selector).allTextContents();
+    const liveResponse = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
     await page.goto(local+target);
+    if (!(await liveResponse).ok()) throw Error('Live catalog failed: '+target);
     await page.waitForFunction(({selector,expected})=>JSON.stringify([...document.querySelectorAll(selector)].map(n=>n.textContent))===JSON.stringify(expected),{selector,expected});
     if (new URL(page.url()).pathname!==target) throw Error('Unexpected redirect: '+target);
+    if (await page.locator('link[rel="canonical"]').getAttribute('href') !== url) throw Error('Runtime canonical mismatch: '+target);
     const menu = page.locator('#menu');
     if(await menu.isVisible()){
       await menu.click();
