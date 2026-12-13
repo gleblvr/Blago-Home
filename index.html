@@ -25,6 +25,63 @@
   <script src="tourist-i18n.js?v=7" defer></script>
   <script src="tourist-app.js?v=9" defer></script>
   <script src="language-flags.js?v=2" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://blago-home.co.il/#organization",
+      "name": "BLAGO home",
+      "url": "https://blago-home.co.il/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://blago-home.co.il/#website",
+      "url": "https://blago-home.co.il/",
+      "name": "BLAGO home",
+      "publisher": {
+        "@id": "https://blago-home.co.il/#organization"
+      },
+      "inLanguage": [
+        "he",
+        "en",
+        "ru"
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://blago-home.co.il/#service",
+      "name": [
+        {
+          "@value": "דירות נופש באילת",
+          "@language": "he"
+        },
+        {
+          "@value": "Holiday apartments in Eilat",
+          "@language": "en"
+        },
+        {
+          "@value": "Квартиры для отдыха в Эйлате",
+          "@language": "ru"
+        }
+      ],
+      "url": "https://blago-home.co.il/",
+      "provider": {
+        "@id": "https://blago-home.co.il/#organization"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Eilat",
+        "containedInPlace": {
+          "@type": "Country",
+          "name": "Israel"
+        }
+      }
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="tour-header-shell">
