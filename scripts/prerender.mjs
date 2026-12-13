@@ -72,6 +72,34 @@ try {
       urls.push(origin+target);
     }
   }
+  // Verify actual generated routes, with JavaScript enabled and disabled.
+  const nojs = await browser.newContext({javaScriptEnabled:false});
+  const raw = await nojs.newPage();
+  for (const url of urls) {
+    const target = new URL(url).pathname;
+    await raw.goto(local+target);
+    if (await raw.locator('link[rel="canonical"]').getAttribute('href') !== url) throw Error('Bad canonical: '+target);
+    const detail = target.split('/').filter(Boolean).length > (target.startsWith('/business/')?3:2);
+    const selector = detail ? 'main h1' : '#cards article';
+    const count = await raw.locator(selector).count();
+    if (detail && count!==1) throw Error('Missing detail: '+target);
+    const expected = await raw.locator(selector).allTextContents();
+    await page.goto(local+target);
+    await page.waitForFunction(({selector,expected})=>JSON.stringify([...document.querySelectorAll(selector)].map(n=>n.textContent))===JSON.stringify(expected),{selector,expected});
+    if (new URL(page.url()).pathname!==target) throw Error('Unexpected redirect: '+target);
+    const menu = page.locator('#menu');
+    if(await menu.isVisible()){
+      await menu.click();
+      if(await menu.getAttribute('aria-expanded')!=='true')throw Error('Menu broken: '+target);
+      await menu.click();
+    }
+    const language = target.match(/\/static\/(he|en|ru)\//)[1];
+    const next = language==='en'?'ru':'en';
+    await page.locator('#language-select').selectOption(next);
+    await page.waitForURL(local+target.replace('/static/'+language+'/','/static/'+next+'/'));
+  }
+  await nojs.close();
+  console.log('Verified static and interactive routes: '+urls.length);
   await writeFile('prerender-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+u.replaceAll('&','&amp;')+'</loc></url>').join('\n')+'\n</urlset>\n');
   console.log('Generated '+urls.length+' pages');
 } finally {await browser?.close();await new Promise(r=>server.close(r));}
