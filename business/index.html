@@ -26,6 +26,63 @@
   <script src="i18n.js?v=7" defer></script>
   <script src="app.js?v=10" defer></script>
   <script src="language-flags.js?v=2" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://blago-home.co.il/#organization",
+      "name": "BLAGO home",
+      "url": "https://blago-home.co.il/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://blago-home.co.il/#website",
+      "url": "https://blago-home.co.il/",
+      "name": "BLAGO home",
+      "publisher": {
+        "@id": "https://blago-home.co.il/#organization"
+      },
+      "inLanguage": [
+        "he",
+        "en",
+        "ru"
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://blago-home.co.il/business/#service",
+      "name": [
+        {
+          "@value": "מגורי עובדים באילת",
+          "@language": "he"
+        },
+        {
+          "@value": "Worker accommodation in Eilat",
+          "@language": "en"
+        },
+        {
+          "@value": "Жильё для рабочих в Эйлате",
+          "@language": "ru"
+        }
+      ],
+      "url": "https://blago-home.co.il/business/",
+      "provider": {
+        "@id": "https://blago-home.co.il/#organization"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Eilat",
+        "containedInPlace": {
+          "@type": "Country",
+          "name": "Israel"
+        }
+      }
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header>
