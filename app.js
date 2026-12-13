@@ -5,6 +5,11 @@ const translations = window.BLAGO_I18N;
 const supportedLanguages = ['ru', 'en', 'he'];
 const languageLabels = {ru: 'Выбор языка', en: 'Choose language', he: 'בחירת שפה'};
 const isBusinessPage = location.pathname.includes('/business/');
+const staticRoute = location.pathname.match(/^\/business\/static\/(he|en|ru)\/(?:([^/]+)\/)?$/);
+const propertyParam = () => (staticRoute ? staticProperty : new URLSearchParams(location.search).get('property')) || (staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null);
+const staticUrl = (lang,id,section="/business/") => section+'static/'+lang+'/'+(id?encodeURIComponent(id)+'/':'');
+const staticProperty = staticRoute?.[2] ? decodeURIComponent(staticRoute[2]) : null;
+const staticPath = (language, id = null) => '/business/static/' + language + '/' + (id ? encodeURIComponent(id) + '/' : '');
 let currentLanguage = getInitialLanguage();
 let propertiesData = null;
 const t = key => translations[currentLanguage][key] ?? translations.ru[key] ?? key;
@@ -12,7 +17,9 @@ const safeUrl = value => { try { const url = new URL(value, location.href); retu
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 
 function getInitialLanguage() {
+  if (staticRoute) return staticRoute[1];
   const queryLanguage = new URLSearchParams(location.search).get('lang');
+  if (staticRoute) return staticRoute[1];
   if (supportedLanguages.includes(queryLanguage)) return queryLanguage;
   try { const saved = localStorage.getItem('blagoLanguage'); if (supportedLanguages.includes(saved)) return saved; } catch {}
   const browserLanguage = (navigator.language || '').toLowerCase();
@@ -32,13 +39,15 @@ function applyLanguage() {
   document.title = dictionary.pageTitle;
   const seoUrl = new URL("https://blago-home.co.il/business/");
   seoUrl.searchParams.set('lang', currentLanguage);
-  const propertyId = new URLSearchParams(location.search).get('property');
+  const propertyId = propertyParam();
   if (propertyId) seoUrl.searchParams.set('property', propertyId);
+  if (staticRoute) { seoUrl.pathname = staticUrl(currentLanguage,propertyId); seoUrl.search = ''; }
+  if (staticRoute) { seoUrl.pathname = staticPath(currentLanguage, propertyId); seoUrl.search = ''; }
   document.querySelector('link[rel="canonical"]').href = seoUrl.href;
   document.querySelectorAll('link[hreflang]').forEach(link => {
     const alternate = new URL(seoUrl);
     alternate.searchParams.set('lang', link.hreflang === 'x-default' ? 'he' : link.hreflang);
-    link.href = alternate.href;
+    link.href = staticRoute ? staticUrl(link.hreflang === 'x-default' ? 'he' : link.hreflang,propertyId) : alternate.href;
   });
   for (const [key, value] of Object.entries({'og:title':dictionary.pageTitle,'og:description':dictionary.metaDescription,'og:url':seoUrl.href,'og:locale':{he:'he_IL',en:'en_US',ru:'ru_RU'}[currentLanguage]})) {
     let meta = document.querySelector('meta[property="'+key+'"]');
@@ -113,12 +122,12 @@ async function getProperties() {
   return propertiesData;
 }
 
-function detailUrl(id) { return (isBusinessPage ? 'business/' : './') + '?property=' + encodeURIComponent(id) + '&lang=' + currentLanguage; }
+function detailUrl(id) { if (staticRoute) return staticUrl(currentLanguage,id); return (isBusinessPage ? 'business/' : './') + '?property=' + encodeURIComponent(id) + '&lang=' + currentLanguage; }
 
 async function render() {
   try {
     const properties = (await getProperties()).filter(property => property.visible);
-    const id = new URLSearchParams(location.search).get('property');
+    const id = propertyParam();
     if (id) return renderDetail(properties, id);
     const cards = document.getElementById('cards');
     cards.replaceChildren();
@@ -150,7 +159,7 @@ function renderDetail(properties, id) {
   const property = properties.find(item => item.id === id);
   const main = document.querySelector('main'); main.replaceChildren();
   const section = el('section', undefined, 'detail wrap');
-  const back = el('a', t('back'), 'back'); back.href = (isBusinessPage ? 'business/' : './') + '?lang=' + currentLanguage + '#properties'; section.append(back);
+  const back = el('a', t('back'), 'back'); back.href = (staticRoute ? staticPath(currentLanguage) : (isBusinessPage ? 'business/' : './') + '?lang=' + currentLanguage) + '#properties'; if (staticRoute) back.href = staticUrl(currentLanguage,null)+'#properties'; section.append(back);
   if (!property) { section.append(el('h1', t('notFound')), el('p', t('notFoundText'))); main.append(section); return; }
   const name = localizeProperty(property, 'name') || property.name;
   document.title = name + ' — BLAGO home';
@@ -164,8 +173,10 @@ function renderDetail(properties, id) {
 
 async function setLanguage(language) {
   if (!supportedLanguages.includes(language)) return;
+  if (staticRoute) { location.assign(staticPath(language, staticProperty) + location.hash); return; }
   currentLanguage = language;
   try { localStorage.setItem('blagoLanguage', language); } catch {}
+  if (staticRoute) { location.assign(staticUrl(language,propertyParam())+location.hash); return; }
   const url = new URL(location.href); url.searchParams.set('lang', language); history.replaceState({}, '', url);
   applyLanguage();
   await render();

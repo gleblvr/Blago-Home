@@ -1,0 +1,54 @@
+name: Build and deploy Pages
+on:
+  push:
+    branches: [seo-prerender, main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+concurrency:
+  group: pages-build-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/prerender.mjs
+      - name: Assemble tracked site and generated pages
+        run: |
+          mkdir -p _site
+          git archive HEAD | tar -x -C _site
+          rm -rf _site/.github _site/scripts _site/static _site/business/static
+          cp -r static _site/
+          cp -r business/static _site/business/
+          cp prerender-sitemap.xml _site/
+          printf '\nSitemap: https://blago-home.co.il/prerender-sitemap.xml\n' >> _site/robots.txt
+          touch _site/.nojekyll
+          test -f _site/index.html
+          test -f _site/business/index.html
+          test -f _site/CNAME
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified site
+        id: deployment
+        uses: actions/deploy-pages@v4
