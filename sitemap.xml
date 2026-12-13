@@ -1,5 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://blago-home.co.il/</loc></url>
-  <url><loc>https://blago-home.co.il/business/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://blago-home.co.il/?lang=he</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://blago-home.co.il/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blago-home.co.il/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blago-home.co.il/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blago-home.co.il/?lang=he"/>
+  </url>
+  <url>
+    <loc>https://blago-home.co.il/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://blago-home.co.il/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blago-home.co.il/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blago-home.co.il/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blago-home.co.il/?lang=he"/>
+  </url>
+  <url>
+    <loc>https://blago-home.co.il/?lang=ru</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://blago-home.co.il/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blago-home.co.il/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blago-home.co.il/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blago-home.co.il/?lang=he"/>
+  </url>
+  <url>
+    <loc>https://blago-home.co.il/business/?lang=he</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://blago-home.co.il/business/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blago-home.co.il/business/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blago-home.co.il/business/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blago-home.co.il/business/?lang=he"/>
+  </url>
+  <url>
+    <loc>https://blago-home.co.il/business/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://blago-home.co.il/business/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blago-home.co.il/business/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blago-home.co.il/business/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blago-home.co.il/business/?lang=he"/>
+  </url>
+  <url>
+    <loc>https://blago-home.co.il/business/?lang=ru</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://blago-home.co.il/business/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://blago-home.co.il/business/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://blago-home.co.il/business/?lang=ru"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blago-home.co.il/business/?lang=he"/>
+  </url>
 </urlset>
