@@ -3,6 +3,9 @@ on:
   push:
     branches: [seo-prerender]
   workflow_dispatch:
+concurrency:
+  group: prerender-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -16,8 +19,18 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: node --check scripts/prerender.mjs
+      - run: |
+          node --check tourist-app.js
+          node --check app.js
+          node --check scripts/prerender.mjs
       - run: node scripts/prerender.mjs
+      - name: Verify repeat generation and removal of stale pages
+        run: |
+          mkdir -p static/he/__obsolete_test__ business/static/he/__obsolete_test__
+          touch static/he/__obsolete_test__/index.html business/static/he/__obsolete_test__/index.html
+          node scripts/prerender.mjs
+          test ! -e static/he/__obsolete_test__
+          test ! -e business/static/he/__obsolete_test__
       - uses: actions/upload-artifact@v4
         with:
           name: prerender-preview
