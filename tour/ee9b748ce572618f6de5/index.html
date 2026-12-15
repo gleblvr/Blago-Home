@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mango · BLAGO home</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#fcfaf4,#e4dfd5);color:#203832;font:15px system-ui;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}header,footer,nav,#pins,#pad{position:fixed;display:flex;align-items:center;gap:8px}header{inset:18px 4% auto;justify-content:space-between;pointer-events:none}header>*{pointer-events:auto}b{font: bold 19px Georgia;letter-spacing:1px}i{font-weight:400}button,select,.brand{border:none;border-radius:24px;background:#fffdf8f5;padding:12px 17px;font:600 14px system-ui;color:inherit;box-shadow:0 3px 15px #20383218;cursor:pointer;white-space:nowrap;touch-action:manipulation}.brand{cursor:auto}.active,button:hover{background:#183e37;color:white}footer{bottom:max(14px,env(safe-area-inset-bottom));width:100%;flex-direction:column}#strip{display:flex;max-width:100%;overflow:auto;gap:5px;padding:6px 12px;scrollbar-width:none}#strip button{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px}img{object-fit:cover;width:40px;height:40px;border-radius:50%}#hint{font-size:12px;text-align:center;background:#fffcf1cc;padding:5px 10px;border-radius:14px}#pins{top:0;left:0}#pins button{position:absolute;transform:translate(-50%,-50%);font-size:12px;padding:7px 11px}#pins button:before{content:'●';color:#e39e48;margin-right:6px}#pad{bottom:135px;left:5%;display:grid;grid-template-columns:repeat(3,44px);gap:4px;direction:ltr}#pad button{padding:0;height:44px;font-size:21px;touch-action:none}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}nav{right:5%;bottom:135px;flex-direction:column}nav button{font-size:21px;padding:8px;width:44px}dialog{background:#10241fff;color:white;border:0;border-radius:18px;padding:10px;max-width:96vw}dialog::backdrop{background:#091410cf}dialog img{width:auto;height:auto;max-width:90vw;max-height:74dvh;border-radius:10px;display:block;margin:auto}section{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:8px}#msg{position:fixed;top:40%;width:100%;text-align:center} [hidden]{display:none!important}
+@media(max-width:700px){header{inset:12px 10px auto}button,select,.brand{font-size:12px;padding:11px}b{font-size:15px}header i{display:none}#pins button{font-size:10px;padding:5px 7px}#hint{font-size:11px}#strip button{font-size:12px}}
+@media(max-height:550px){#hint{display:none}nav,#pad{bottom:78px}header{top:7px}footer{bottom:0}}
+</style>
+<canvas id="scene"></canvas><div id="pins"></div><header><div class="brand"><b>BLAGO <i>home</i></b>　Mango</div><select id="lang" aria-label="Language"><option>RU</option><option>EN</option><option>HE</option></select></header>
+<div id="pad" hidden><button>↑</button><button>←</button><button>↓</button><button>→</button></div><nav hidden><button>+</button><button>−</button></nav>
+<footer hidden><div id="hint"></div><div><button id="plan"></button> <button id="walk"></button> <button id="photo"></button></div><div id="strip"></div></footer>
+<dialog id="gallery"><img id="shot"><section><button id="prev">‹</button><span id="caption"></span><button id="next">›</button><button id="closePic">✕</button></section></dialog><div id="msg">Mango · 3D …</div>
+<script>
+const $=s=>document.querySelector(s),g=scene.getContext('webgl2',{antialias:true,alpha:true})
+async function start(){
+let key=location.hash.slice(1)
+if(!/^[a-f0-9]{64}$/.test(key)){msg.textContent='Откройте полную ссылку · Open the complete link';return}
+let bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['decrypt'])
+let data=bytes((await Promise.all(['a.dat','b.dat'].map(async f=>(await (await fetch(f)).text()).trim()))).join(''))
+let [code,imgs]=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.slice(12))))
+// Only execute the verified tour
+let digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),x=>x.toString(16).padStart(2,'0')).join('')
+if(digest!=='ec1d2314b64dadf6e1b2a16b8a0c93256c3e9f81533dd36082300e561d3e1ad2')throw Error()
+new Function('imgs',code)(imgs)
+}
+start().catch(e=>{console.error(e);msg.textContent='Проверьте ссылку и обновите страницу · Check link and reload'})
+</script></html>
