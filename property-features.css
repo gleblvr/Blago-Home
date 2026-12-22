@@ -1,0 +1,9 @@
+.property-features{margin:1.25rem 0;text-align:start}
+.property-features h2{margin:0 0 .75rem}
+.property-feature-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.55rem;list-style:none;padding:0;margin:0}
+.property-feature-list li{display:flex;align-items:center;justify-content:space-between;gap:.65rem;border:1px solid rgba(125,125,125,.25);border-radius:.5rem;padding:.65rem .8rem;line-height:1.4}
+.property-feature-list li strong{white-space:nowrap}
+.property-facts-editor{margin:1.25rem 0;padding:1rem;border:1px solid rgba(125,125,125,.3);border-radius:.5rem;min-width:0}
+.property-facts-editor legend{font-weight:600;padding:0 .35rem}
+.property-facts-editor .facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem}
+.property-facts-editor select{width:100%;font:inherit;padding:.55rem;border:1px solid #aaa;border-radius:.35rem;background:inherit;color:inherit}
