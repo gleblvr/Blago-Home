@@ -37,17 +37,11 @@ function applyLanguage() {
   document.documentElement.lang = currentLanguage;
   document.documentElement.dir = currentLanguage === 'he' ? 'rtl' : 'ltr';
   document.title = dictionary.pageTitle;
-  const seoUrl = new URL("https://blago-home.co.il/business/");
-  seoUrl.searchParams.set('lang', currentLanguage);
   const propertyId = propertyParam();
-  if (propertyId) seoUrl.searchParams.set('property', propertyId);
-  if (staticRoute) { seoUrl.pathname = staticUrl(currentLanguage,propertyId); seoUrl.search = ''; }
-  if (staticRoute) { seoUrl.pathname = staticPath(currentLanguage, propertyId); seoUrl.search = ''; }
+  const seoUrl = new URL(staticPath(currentLanguage, propertyId), 'https://blago-home.co.il');
   document.querySelector('link[rel="canonical"]').href = seoUrl.href;
   document.querySelectorAll('link[hreflang]').forEach(link => {
-    const alternate = new URL(seoUrl);
-    alternate.searchParams.set('lang', link.hreflang === 'x-default' ? 'he' : link.hreflang);
-    link.href = staticRoute ? staticUrl(link.hreflang === 'x-default' ? 'he' : link.hreflang,propertyId) : alternate.href;
+    link.href = new URL(staticPath(link.hreflang === 'x-default' ? 'he' : link.hreflang, propertyId), seoUrl.origin).href;
   });
   for (const [key, value] of Object.entries({'og:title':dictionary.pageTitle,'og:description':dictionary.metaDescription,'og:url':seoUrl.href,'og:locale':{he:'he_IL',en:'en_US',ru:'ru_RU'}[currentLanguage]})) {
     let meta = document.querySelector('meta[property="'+key+'"]');
@@ -163,6 +157,11 @@ function renderDetail(properties, id) {
   if (!property) { section.append(el('h1', t('notFound')), el('p', t('notFoundText'))); main.append(section); return; }
   const name = localizeProperty(property, 'name') || property.name;
   document.title = name + ' — BLAGO home';
+  // Keep property-specific search metadata in sync with the visible description.
+  const detailDescription = localizeProperty(property, 'description').trim();
+  if (detailDescription) document.querySelector('meta[name="description"]').content = detailDescription;
+  document.querySelector('meta[property="og:title"]').content = document.title;
+  if (detailDescription) document.querySelector('meta[property="og:description"]').content = detailDescription;
   section.append(el('div', t('detailEyebrow'), 'eyebrow'), el('h1', name));
   const gallery = el('div', undefined, 'gallery');
   (property.photos || []).forEach(item => gallery.append(photo(item, name)));
