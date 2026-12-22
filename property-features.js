@@ -2,11 +2,11 @@
 (function () {
   'use strict';
   const labels = {
-    ru: {heading:'Характеристики квартиры',capacity:'Максимум гостей',separate_beds:'Отдельных спальных мест',bedrooms:'Спальни',bathrooms:'Санузлы',floor_area_m2:'Площадь, м²',corporate_min_days:'Минимальный срок для компаний, дней',air_conditioning:'Кондиционер',wifi:'Wi-Fi',kitchen:'Кухня',washing_machine:'Стиральная машина',private_entrance:'Отдельный вход',yard:'Двор',parking:'Парковка',barbecue:'Мангал'},
-    en: {heading:'Apartment features',capacity:'Maximum guests',separate_beds:'Separate sleeping places',bedrooms:'Bedrooms',bathrooms:'Bathrooms',floor_area_m2:'Floor area, m²',corporate_min_days:'Minimum corporate stay, days',air_conditioning:'Air conditioning',wifi:'Wi-Fi',kitchen:'Kitchen',washing_machine:'Washing machine',private_entrance:'Private entrance',yard:'Yard',parking:'Parking',barbecue:'Barbecue'},
-    he: {heading:'מאפייני הדירה',capacity:'מספר אורחים מרבי',separate_beds:'מקומות שינה נפרדים',bedrooms:'חדרי שינה',bathrooms:'חדרי רחצה',floor_area_m2:'שטח, מ״ר',corporate_min_days:'מינימום ימי שהייה לחברות',air_conditioning:'מיזוג אוויר',wifi:'Wi-Fi',kitchen:'מטבח',washing_machine:'מכונת כביסה',private_entrance:'כניסה נפרדת',yard:'חצר',parking:'חניה',barbecue:'מנגל'}
+    ru: {heading:'Характеристики квартиры',capacity:'Максимум гостей',separate_beds:'Отдельных спальных мест',bedrooms:'Спальни',bathrooms:'Санузлы',corporate_min_days:'Минимальный срок для компаний, дней',air_conditioning:'Кондиционер',wifi:'Wi-Fi',kitchen:'Кухня',washing_machine:'Стиральная машина',private_entrance:'Отдельный вход',yard:'Двор',parking:'Парковка',barbecue:'Мангал'},
+    en: {heading:'Apartment features',capacity:'Maximum guests',separate_beds:'Separate sleeping places',bedrooms:'Bedrooms',bathrooms:'Bathrooms',corporate_min_days:'Minimum corporate stay, days',air_conditioning:'Air conditioning',wifi:'Wi-Fi',kitchen:'Kitchen',washing_machine:'Washing machine',private_entrance:'Private entrance',yard:'Yard',parking:'Parking',barbecue:'Barbecue'},
+    he: {heading:'מאפייני הדירה',capacity:'מספר אורחים מרבי',separate_beds:'מקומות שינה נפרדים',bedrooms:'חדרי שינה',bathrooms:'חדרי רחצה',corporate_min_days:'מינימום ימי שהייה לחברות',air_conditioning:'מיזוג אוויר',wifi:'Wi-Fi',kitchen:'מטבח',washing_machine:'מכונת כביסה',private_entrance:'כניסה נפרדת',yard:'חצר',parking:'חניה',barbecue:'מנגל'}
   };
-  const numericKeys=['capacity','separate_beds','bedrooms','bathrooms','floor_area_m2','corporate_min_days'];
+  const numericKeys=['capacity','separate_beds','bedrooms','bathrooms','corporate_min_days'];
   const amenityKeys=['air_conditioning','wifi','kitchen','washing_machine','private_entrance','yard','parking','barbecue'];
   const known = (p,key) => p.amenities && typeof p.amenities[key]==='boolean';
   function facts(p,lang,corporate) {
@@ -15,12 +15,11 @@
       if(key==='corporate_min_days'&&!corporate)continue;
       if(p[key]===null||p[key]===undefined||p[key]==='')continue;
       const value=Number(p[key]);
-      if(!Number.isFinite(value)||value<((key==='bedrooms'||key==='bathrooms')?0:1)||(key!=='floor_area_m2'&&!Number.isInteger(value)))continue;
+      if(!Number.isFinite(value)||value<((key==='bedrooms'||key==='bathrooms')?0:1)||!Number.isInteger(value))continue;
       rows.push({key,label:l[key],value});
       if(key==='capacity')schema.occupancy={'@type':'QuantitativeValue',maxValue:value};
       else if(key==='bedrooms')schema.numberOfBedrooms=value;
       else if(key==='bathrooms')schema.numberOfBathroomsTotal=value;
-      else if(key==='floor_area_m2')schema.floorSize={'@type':'QuantitativeValue',value,unitCode:'MTK'};
       else extra.push({'@type':'PropertyValue',name:l[key],value});
     }
     for(const key of amenityKeys){
