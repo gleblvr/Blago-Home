@@ -96,9 +96,9 @@ function videoPreview(videoData, name, posterPhoto) {
   return frame;
 }
 
-function amenities() {
+function amenities(property) {
   const list = el('div', undefined, 'amenities');
-  t('amenities').forEach(item => list.append(el('span', item)));
+  window.BLAGO_FEATURES.legacyAmenities(property,currentLanguage).forEach(item => list.append(el('span', item)));
   return list;
 }
 
@@ -140,7 +140,7 @@ async function render() {
       content.append(el('h3', name), el('p', localizeProperty(property, 'location') || t('eilatIsrael').split(',')[0], 'location'));
       const price = localizeProperty(property, 'price');
       if (price) content.append(el('p', price, 'price'));
-      content.append(amenities());
+      const amenityList=amenities(property); if(amenityList.childElementCount)content.append(amenityList);
       const link = el('a', t('details'), 'outline'); link.href = detailUrl(property.id); content.append(link); card.append(content); cards.append(card);
     });
   } catch (error) {
@@ -166,8 +166,11 @@ function renderDetail(properties, id) {
   const gallery = el('div', undefined, 'gallery');
   (property.photos || []).forEach(item => gallery.append(photo(item, name)));
   if (property.video) gallery.append(videoPreview(property.video, name, property.photos?.[0]));
-  section.append(gallery, amenities());
-  const info = el('div', undefined, 'detail-info'); info.append(el('h2', t('about')), el('p', localizeProperty(property, 'description')), el('h3', localizeProperty(property, 'price') || t('conditions'))); section.append(info); main.append(section);
+  section.append(gallery);
+  if(!window.BLAGO_FEATURES.hasAmenityData(property))section.append(amenities(property));
+  const info = el('div', undefined, 'detail-info'); info.append(el('h2', t('about')), el('p', localizeProperty(property, 'description')));
+  const facts=window.BLAGO_FEATURES.render(property,currentLanguage,true);if(facts)info.append(facts);
+  info.append(el('h3', localizeProperty(property, 'price') || t('conditions')));section.append(info); main.append(section);
 }
 
 async function setLanguage(language) {
