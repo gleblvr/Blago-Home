@@ -71,6 +71,7 @@ try {
           const description=clone.querySelector('.tour-detail-copy p, .detail-info p')?.textContent.trim();
           const image=[...clone.querySelectorAll('main .tour-gallery img, main .gallery img')].map(n=>new URL(n.getAttribute('src'),origin).href).filter(u=>u.startsWith('https://'));
           const schema={'@context':'https://schema.org','@type':'Apartment','@id':origin+target+'#apartment',url:origin+target,name,description,image,address:{'@type':'PostalAddress',addressLocality:'Eilat',addressCountry:'IL'}};
+          const facts=clone.querySelector('.property-features');if(facts)Object.assign(schema,JSON.parse(facts.dataset.featureSchema));
           const node=document.createElement('script');node.type='application/ld+json';node.textContent=JSON.stringify(schema).replaceAll('<','\\u003c');clone.querySelector('head').append(node);
         }
         // Use only data already visible on the rendered page; do not add visible elements.
@@ -139,10 +140,17 @@ try {
       if(!schemas.some(s=>{const v=JSON.parse(s);return v['@type']==='Apartment' && v.name && v.url===url;}))throw Error('Missing apartment schema: '+target);
     }
     const expected = await raw.locator(selector).allTextContents();
+    const expectedFacts=await raw.locator('.property-features').allTextContents();
+    if(detail){
+      const apartment=schemaNodes.map(JSON.parse).find(v=>v['@type']==='Apartment');
+      const facts=await raw.locator('.property-features').getAttribute('data-feature-schema',{timeout:1000}).catch(()=>null);
+      if(facts && Object.entries(JSON.parse(facts)).some(([k,v])=>JSON.stringify(apartment[k])!==JSON.stringify(v)))throw Error('Property feature schema mismatch: '+target);
+    }
     const liveResponse = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
     await page.goto(local+target);
     if (!(await liveResponse).ok()) throw Error('Live catalog failed: '+target);
     await page.waitForFunction(({selector,expected})=>JSON.stringify([...document.querySelectorAll(selector)].map(n=>n.textContent))===JSON.stringify(expected),{selector,expected});
+    if(JSON.stringify(await page.locator('.property-features').allTextContents())!==JSON.stringify(expectedFacts))throw Error('Runtime property facts mismatch: '+target);
     if (new URL(page.url()).pathname!==target) throw Error('Unexpected redirect: '+target);
     if (await page.locator('link[rel="canonical"]').getAttribute('href') !== url) throw Error('Runtime canonical mismatch: '+target);
     if (await page.locator('.language-menu-button').count() !== 1 || await page.locator('.language-menu-options').count() !== 1) throw Error('Duplicate language controls: '+target);
@@ -159,6 +167,19 @@ try {
     await page.waitForURL(local+target.replace('/static/'+language+'/','/static/'+next+'/'));
     if (!(await switchedResponse).ok()) throw Error('Language catalog request failed: '+target);
   }
+  const featureTest=await page.evaluate(()=>{
+    const api=window.BLAGO_FEATURES;
+    const sample={capacity:6,separate_beds:5,bedrooms:0,bathrooms:1,floor_area_m2:65.5,corporate_min_days:30,amenities:{wifi:true,parking:false}};
+    if(api.render({},'ru',true)!==null)return false;
+    for(const lang of ['ru','en','he']){
+      const a=api.render(sample,lang,true), b=api.render(sample,lang,false);
+      const s=JSON.parse(a.dataset.featureSchema);
+      if(a.querySelectorAll('li').length!==7||b.querySelectorAll('li').length!==6||a.querySelector('[data-feature-key="parking"]')||s.occupancy.maxValue!==6||s.numberOfBedrooms!==0||s.floorSize.value!==65.5||s.amenityFeature.length!==1||s.additionalProperty.length!==2||api.legacyAmenities(sample,lang).length!==1)return false;
+    }
+    return true;
+  });
+  if(!featureTest)throw Error('Property facts fixture failed');
+  console.log('Verified localized property facts fixture (3 languages, unknown values omitted)');
   await page.unrouteAll({behavior:'wait'});
   await nojs.close();
   console.log('Verified static and interactive routes: '+urls.length);
