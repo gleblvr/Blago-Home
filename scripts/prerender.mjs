@@ -173,6 +173,16 @@ try {
     await page.waitForURL(local+target.replace('/static/'+language+'/','/static/'+next+'/'));
     if (!(await switchedResponse).ok()) throw Error('Language catalog request failed: '+target);
   }
+  // Open the real linked tour, including the high-resolution atlas, before deployment.
+  const demo=await browser.newPage({viewport:{width:800,height:600}});
+  const demoErrors=[];
+  demo.on('pageerror',error=>demoErrors.push(error.message));
+  const demoResponse=await demo.goto(local+'/tour/ee9b748ce572618f6de5/v9/');
+  if(!demoResponse?.ok())throw Error('Mango tour HTTP failure');
+  await demo.locator('footer').waitFor({state:'visible',timeout:90000});
+  if(demoErrors.length)throw Error('Mango tour runtime: '+demoErrors.join('; '));
+  await demo.close();
+  console.log('Verified Mango V9 demo startup and all catalog links');
   await page.unrouteAll({behavior:'wait'});
   await nojs.close();
   console.log('Verified static and interactive routes: '+urls.length);
