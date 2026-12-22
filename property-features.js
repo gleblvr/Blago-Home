@@ -49,7 +49,8 @@
   }
   function legacyAmenities(p,lang){
     const l=labels[lang]||labels.he;
-    return ['wifi','kitchen','washing_machine'].filter(key=>!known(p,key)||p.amenities[key]).map(key=>l[key]);
+    const hasData=amenityKeys.some(key=>known(p,key));
+    return ['wifi','kitchen','washing_machine'].filter(key=>!hasData||(known(p,key)&&p.amenities[key])).map(key=>l[key]);
   }
   window.BLAGO_FEATURES=Object.freeze({facts,render,legacyAmenities,hasAmenityData:p=>amenityKeys.some(key=>known(p,key))});
 })();
