@@ -175,14 +175,15 @@ try {
     for(const lang of ['ru','en','he']){
       const a=api.render(sample,lang,true), b=api.render(sample,lang,false);
       const s=JSON.parse(a.dataset.featureSchema);
-      if(a.querySelectorAll('li').length!==7||b.querySelectorAll('li').length!==6||a.querySelector('[data-feature-key="parking"]')||s.occupancy.maxValue!==6||s.numberOfBedrooms!==0||s.floorSize.value!==65.5||s.amenityFeature.length!==1||s.additionalProperty.length!==2||api.legacyAmenities(sample,lang).length!==1)return false;
+      if(a.querySelectorAll('li').length!==6||b.querySelectorAll('li').length!==5||a.querySelector('[data-feature-key="parking"]')||s.occupancy.maxValue!==6||s.numberOfBedrooms!==0||('floorSize' in s)||a.querySelector('[data-feature-key="floor_area_m2"]')||s.amenityFeature.length!==1||s.additionalProperty.length!==2||api.legacyAmenities(sample,lang).length!==1)return false;
     }
     return true;
   });
   if(!featureTest)throw Error('Property facts fixture failed');
   await raw.goto(local+'/admin/');
-  const expectedAdminFields=['capacity','separate_beds','bedrooms','bathrooms','floor_area_m2','corporate_min_days','amenity_air_conditioning','amenity_wifi','amenity_kitchen','amenity_washing_machine','amenity_private_entrance','amenity_yard','amenity_parking','amenity_barbecue'];
+  const expectedAdminFields=['capacity','separate_beds','bedrooms','bathrooms','corporate_min_days','amenity_air_conditioning','amenity_wifi','amenity_kitchen','amenity_washing_machine','amenity_private_entrance','amenity_yard','amenity_parking','amenity_barbecue'];
   for(const field of expectedAdminFields)if(await raw.locator('#editor [name="'+field+'"]').count()!==1)throw Error('Missing property editor field: '+field);
+  if(await raw.locator('#editor [name="floor_area_m2"]').count())throw Error('Unexpected floor area field');
   console.log('Verified property editor fields: '+expectedAdminFields.length);
   console.log('Verified localized property facts fixture (3 languages, unknown values omitted)');
   await page.unrouteAll({behavior:'wait'});
