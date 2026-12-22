@@ -11,7 +11,8 @@
   <script src="../config.js" defer></script>
   <script src="../site-assets.js" defer></script>
   <script src="video-compressor.js?v=1" defer></script>
-  <script src="admin.js?v=7" defer></script>
+  <link rel="stylesheet" href="../property-features.css?v=1">
+  <script src="admin.js?v=8" defer></script>
   <script src="calendar.js?v=1" defer></script>
 </head>
 <body>
@@ -93,6 +94,29 @@
       <label>Описание · Русский<textarea name="description_ru" rows="5" maxlength="5000" lang="ru"></textarea></label>
       <label>Описание · English<textarea name="description_en" rows="5" maxlength="5000" lang="en"></textarea></label>
       <label>Описание · עברית<textarea name="description_he" rows="5" maxlength="5000" lang="he" dir="rtl"></textarea></label>
+      <fieldset class="property-facts-editor">
+        <legend>Характеристики квартиры</legend>
+        <p class="muted">Заполняйте только подтверждённые сведения. Пустое поле означает «не указано». Отдельные спальные места — не общая вместимость. Минимальный срок относится только к корпоративной аренде.</p>
+        <div class="facts-grid">
+          <label>Максимум гостей<input name="capacity" type="number" min="1" max="32767" step="1" placeholder="Не указано"></label>
+          <label>Отдельных спальных мест<input name="separate_beds" type="number" min="1" max="32767" step="1" placeholder="Не указано"></label>
+          <label>Количество спален<input name="bedrooms" type="number" min="0" max="32767" step="1" placeholder="Не указано"></label>
+          <label>Количество санузлов<input name="bathrooms" type="number" min="0" max="32767" step="1" placeholder="Не указано"></label>
+          <label>Площадь, м²<input name="floor_area_m2" type="number" min="1" max="99999.99" step="0.01" placeholder="Не указано"></label>
+          <label>Минимальный срок для компаний, дней<input name="corporate_min_days" type="number" min="1" max="36500" step="1" placeholder="Не указано"></label>
+        </div>
+        <h3>Оснащение</h3>
+        <div class="facts-grid">
+          <label>Кондиционер<select name="amenity_air_conditioning"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Wi-Fi<select name="amenity_wifi"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Кухня<select name="amenity_kitchen"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Стиральная машина<select name="amenity_washing_machine"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Отдельный вход<select name="amenity_private_entrance"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Двор<select name="amenity_yard"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Парковка<select name="amenity_parking"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+          <label>Мангал<select name="amenity_barbecue"><option value="">Не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+        </div>
+      </fieldset>
       <label>Порядок в каталоге<input name="sort_order" type="number" min="0" step="1" required></label>
       <label><input name="visible" type="checkbox">Показывать на сайте</label>
       <h3 style="margin-top:24px">Фотографии</h3>
