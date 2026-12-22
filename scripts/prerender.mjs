@@ -73,7 +73,37 @@ try {
           const schema={'@context':'https://schema.org','@type':'Apartment','@id':origin+target+'#apartment',url:origin+target,name,description,image,address:{'@type':'PostalAddress',addressLocality:'Eilat',addressCountry:'IL'}};
           const node=document.createElement('script');node.type='application/ld+json';node.textContent=JSON.stringify(schema).replaceAll('<','\\u003c');clone.querySelector('head').append(node);
         }
-        const og=clone.querySelector('meta[property="og:url"]'); if(og) og.content=origin+target;
+        // Use only data already visible on the rendered page; do not add visible elements.
+        const canonical=origin+target;
+        const lang=clone.lang;
+        const contact=clone.querySelector('.footer-contacts .contact-person');
+        const phone=contact?.querySelector('a[href^="tel:"]')?.getAttribute('href')?.slice(4);
+        const contactName=contact?.querySelector('[data-i18n="natalie"]')?.textContent.trim();
+        const organization={'@type':'Organization','@id':origin+'/#organization',name:'BLAGO home',url:origin+'/'};
+        if(phone && contactName) organization.contactPoint={'@type':'ContactPoint',name:contactName,telephone:phone,contactType:'customer service'};
+        const meta=clone.querySelector('meta[name="description"]');
+        if(id!==null){
+          const description=clone.querySelector('.tour-detail-copy p, .detail-info p')?.textContent.trim();
+          if(description) meta.content=description;
+        }
+        const webPage={'@type':id===null?'CollectionPage':'WebPage','@id':canonical+'#webpage',url:canonical,name:clone.querySelector('title').textContent,inLanguage:lang,description:meta.content,isPartOf:{'@id':origin+'/#website'},publisher:{'@id':origin+'/#organization'}};
+        if(id===null){
+          const items=[...clone.querySelectorAll('#cards article')].map((card,i)=>{
+            const link=card.querySelector('a[href]');
+            const name=card.querySelector('h3')?.textContent.trim();
+            if(!link||!name)return null;
+            const url=new URL(link.getAttribute('href'),origin).href;
+            return {'@type':'ListItem',position:i+1,url,name};
+          }).filter(Boolean);
+          webPage.mainEntity={'@type':'ItemList',numberOfItems:items.length,itemListElement:items};
+        }else webPage.mainEntity={'@id':canonical+'#apartment'};
+        const pageSchema=document.createElement('script');
+        pageSchema.type='application/ld+json';
+        pageSchema.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[organization,webPage]}).replaceAll('<','\\u003c');
+        clone.querySelector('head').append(pageSchema);
+        const og=clone.querySelector('meta[property="og:url"]'); if(og) og.content=canonical;
+        const ogTitle=clone.querySelector('meta[property="og:title"]'); if(ogTitle) ogTitle.content=webPage.name;
+        const ogDescription=clone.querySelector('meta[property="og:description"]'); if(ogDescription) ogDescription.content=meta.content;
         return '<!doctype html>\n'+clone.outerHTML;
       },{origin,target,source,id,local});
       const dir=resolve(root,'.'+target);
@@ -89,6 +119,11 @@ try {
     const target = new URL(url).pathname;
     await raw.goto(local+target);
     if (await raw.locator('link[rel="canonical"]').getAttribute('href') !== url) throw Error('Bad canonical: '+target);
+    const schemaNodes=await raw.locator('script[type="application/ld+json"]').allTextContents();
+    const pageGraph=schemaNodes.map(JSON.parse).flatMap(schema=>schema['@graph']||[]).find(node=>node['@id']===url+'#webpage');
+    if(!pageGraph || !pageGraph.name || !pageGraph.description || pageGraph.inLanguage!==target.match(/\/static\/(he|en|ru)\//)[1])throw Error('Invalid page metadata: '+target);
+    const alternateLinks=await raw.locator('link[hreflang]').evaluateAll(nodes=>nodes.map(node=>({lang:node.hreflang,href:node.href})));
+    if(alternateLinks.length!==4 || alternateLinks.some(node=>node.href!==url.replace(/\/static\/(he|en|ru)\//,'/static/'+(node.lang==='x-default'?'he':node.lang)+'/')))throw Error('Invalid hreflang: '+target);
     const detail = target.split('/').filter(Boolean).length > (target.startsWith('/business/')?3:2);
     const selector = detail ? 'main h1' : '#cards article';
     const count = await raw.locator(selector).count();
@@ -121,6 +156,17 @@ try {
   await page.unrouteAll({behavior:'wait'});
   await nojs.close();
   console.log('Verified static and interactive routes: '+urls.length);
-  await writeFile('prerender-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'<url><loc>'+u.replaceAll('&','&amp;')+'</loc></url>').join('\n')+'\n</urlset>\n');
+  const escapeXml=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+  const knownUrls=new Set(urls);
+  const sitemapEntries=urls.map(url=>{
+    const localized=language=>url.replace(/\/static\/(he|en|ru)\//,'/static/'+language+'/');
+    const alternates=['he','en','ru','x-default'].map(language=>{
+      const href=localized(language==='x-default'?'he':language);
+      if(!knownUrls.has(href))throw Error('Missing alternate URL: '+href);
+      return '    <xhtml:link rel="alternate" hreflang="'+language+'" href="'+escapeXml(href)+'"/>';
+    });
+    return '  <url>\n    <loc>'+escapeXml(url)+'</loc>\n'+alternates.join('\n')+'\n  </url>';
+  });
+  await writeFile('prerender-sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+sitemapEntries.join('\n')+'\n</urlset>\n');
   console.log('Generated '+urls.length+' pages');
 } finally {await browser?.close();await new Promise(r=>server.close(r));}
