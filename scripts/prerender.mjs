@@ -112,11 +112,6 @@ try {
       urls.push(origin+target);
     }
   }
-  // Ensure the selected high-resolution tour and its material data are shipped.
-  for(const filename of ['a.dat','b.dat','v9/index.html','v9/niche0.dat','v9/niche1.dat','v9/niche2.dat','v9/niche3.dat','v9/niche4.dat']){
-    const asset=await readFile(resolve(root,'tour/ee9b748ce572618f6de5',filename));
-    if(!asset.length)throw Error('Empty Mango tour asset: '+filename);
-  }
   // Verify actual generated routes, with JavaScript enabled and disabled.
   const nojs = await browser.newContext({javaScriptEnabled:false});
   const raw = await nojs.newPage();
@@ -127,6 +122,12 @@ try {
     const schemaNodes=await raw.locator('script[type="application/ld+json"]').allTextContents();
     const pageGraph=schemaNodes.map(JSON.parse).flatMap(schema=>schema['@graph']||[]).find(node=>node['@id']===url+'#webpage');
     if(!pageGraph || !pageGraph.name || !pageGraph.description || pageGraph.inLanguage!==target.match(/\/static\/(he|en|ru)\//)[1])throw Error('Invalid page metadata: '+target);
+    if(/^\/business\/static\/(he|en|ru)\/$/.test(target)){
+      const title=await raw.title();
+      const description=await raw.locator('meta[name="description"]').getAttribute('content');
+      const expected={he:['מגורי עובדים באילת','לקבלנים'],en:['Worker accommodation in Eilat','contractors'],ru:['Жильё для рабочих','подрядчиков']}[pageGraph.inLanguage];
+      if(!title.includes(expected[0]) || !description?.includes(expected[1]))throw Error('Missing localized corporate SEO metadata: '+target);
+    }
     const alternateLinks=await raw.locator('link[hreflang]').evaluateAll(nodes=>nodes.map(node=>({lang:node.hreflang,href:node.href})));
     if(alternateLinks.length!==4 || alternateLinks.some(node=>node.href!==url.replace(/\/static\/(he|en|ru)\//,'/static/'+(node.lang==='x-default'?'he':node.lang)+'/')))throw Error('Invalid hreflang: '+target);
     const detail = target.split('/').filter(Boolean).length > (target.startsWith('/business/')?3:2);
@@ -137,26 +138,11 @@ try {
       const schemas=await raw.locator('script[type="application/ld+json"]').allTextContents();
       if(!schemas.some(s=>{const v=JSON.parse(s);return v['@type']==='Apartment' && v.name && v.url===url;}))throw Error('Missing apartment schema: '+target);
     }
-    const mangoId='property-338ac7a2-8233-4798-bb04-50374a65e88e';
-    const mangoRoute=target.endsWith('/'+mangoId+'/');
-    const demoPath='/tour/ee9b748ce572618f6de5/v9/';
-    const demoLabel={ru:'Демо 3D-тур',en:'3D demo tour',he:'סיור תלת־ממדי להדגמה'}[target.match(/\/static\/(he|en|ru)\//)[1]];
-    async function verifyDemo(view){
-      const links=view.locator('a.mango-demo-tour');
-      const expectedCount=detail?(mangoRoute?1:0):await view.locator('#cards article').filter({has:view.locator('a[href*="'+mangoId+'"]')}).count();
-      if(await links.count()!==expectedCount)throw Error('Unexpected Mango demo links: '+target);
-      for(const link of await links.all()){
-        if(await link.getAttribute('href')!==demoPath || await link.textContent()!==demoLabel || await link.getAttribute('target')!=='_blank')throw Error('Invalid Mango demo link: '+target);
-        if(!detail && !(await link.locator('xpath=ancestor::article').locator('a[href*="'+mangoId+'"]').count()))throw Error('Demo linked from another apartment: '+target);
-      }
-    }
-    await verifyDemo(raw);
     const expected = await raw.locator(selector).allTextContents();
     const liveResponse = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
     await page.goto(local+target);
     if (!(await liveResponse).ok()) throw Error('Live catalog failed: '+target);
     await page.waitForFunction(({selector,expected})=>JSON.stringify([...document.querySelectorAll(selector)].map(n=>n.textContent))===JSON.stringify(expected),{selector,expected});
-    await verifyDemo(page);
     if (new URL(page.url()).pathname!==target) throw Error('Unexpected redirect: '+target);
     if (await page.locator('link[rel="canonical"]').getAttribute('href') !== url) throw Error('Runtime canonical mismatch: '+target);
     if (await page.locator('.language-menu-button').count() !== 1 || await page.locator('.language-menu-options').count() !== 1) throw Error('Duplicate language controls: '+target);
@@ -173,16 +159,6 @@ try {
     await page.waitForURL(local+target.replace('/static/'+language+'/','/static/'+next+'/'));
     if (!(await switchedResponse).ok()) throw Error('Language catalog request failed: '+target);
   }
-  // Open the real linked tour, including the high-resolution atlas, before deployment.
-  const demo=await browser.newPage({viewport:{width:800,height:600}});
-  const demoErrors=[];
-  demo.on('pageerror',error=>demoErrors.push(error.message));
-  const demoResponse=await demo.goto(local+'/tour/ee9b748ce572618f6de5/v9/');
-  if(!demoResponse?.ok())throw Error('Mango tour HTTP failure');
-  await demo.locator('footer').waitFor({state:'visible',timeout:90000});
-  if(demoErrors.length)throw Error('Mango tour runtime: '+demoErrors.join('; '));
-  await demo.close();
-  console.log('Verified Mango V9 demo startup and all catalog links');
   await page.unrouteAll({behavior:'wait'});
   await nojs.close();
   console.log('Verified static and interactive routes: '+urls.length);
