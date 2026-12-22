@@ -116,7 +116,7 @@ function imageExtension(file) {
 }
 
 const descriptionLanguages = ['ru', 'en', 'he'];
-const factNumberFields = ["capacity","separate_beds","bedrooms","bathrooms","floor_area_m2","corporate_min_days"];
+const factNumberFields = ["capacity","separate_beds","bedrooms","bathrooms","corporate_min_days"];
 const factAmenityFields = ["air_conditioning","wifi","kitchen","washing_machine","private_entrance","yard","parking","barbecue"];
 
 function translationSegments(text) {
