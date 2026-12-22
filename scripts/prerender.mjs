@@ -143,7 +143,8 @@ try {
     const expectedFacts=await raw.locator('.property-features').allTextContents();
     if(detail){
       const apartment=schemaNodes.map(JSON.parse).find(v=>v['@type']==='Apartment');
-      const facts=await raw.locator('.property-features').getAttribute('data-feature-schema',{timeout:1000}).catch(()=>null);
+      const featureBlock=raw.locator('.property-features');
+      const facts=await featureBlock.count()?await featureBlock.getAttribute('data-feature-schema'):null;
       if(facts && Object.entries(JSON.parse(facts)).some(([k,v])=>JSON.stringify(apartment[k])!==JSON.stringify(v)))throw Error('Property feature schema mismatch: '+target);
     }
     const liveResponse = page.waitForResponse(r=>r.url().includes('/rest/v1/website_properties?') && r.request().method()==='GET');
@@ -179,6 +180,10 @@ try {
     return true;
   });
   if(!featureTest)throw Error('Property facts fixture failed');
+  await raw.goto(local+'/admin/');
+  const expectedAdminFields=['capacity','separate_beds','bedrooms','bathrooms','floor_area_m2','corporate_min_days','amenity_air_conditioning','amenity_wifi','amenity_kitchen','amenity_washing_machine','amenity_private_entrance','amenity_yard','amenity_parking','amenity_barbecue'];
+  for(const field of expectedAdminFields)if(await raw.locator('#editor [name="'+field+'"]').count()!==1)throw Error('Missing property editor field: '+field);
+  console.log('Verified property editor fields: '+expectedAdminFields.length);
   console.log('Verified localized property facts fixture (3 languages, unknown values omitted)');
   await page.unrouteAll({behavior:'wait'});
   await nojs.close();
