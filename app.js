@@ -118,18 +118,6 @@ async function getProperties() {
 
 function detailUrl(id) { if (staticRoute) return staticUrl(currentLanguage,id); return (isBusinessPage ? 'business/' : './') + '?property=' + encodeURIComponent(id) + '&lang=' + currentLanguage; }
 
-// Only Mango has an actual demo; use the immutable catalog ID, not its translated name.
-function appendMangoTour(container, property) {
-  if (property.id !== 'property-338ac7a2-8233-4798-bb04-50374a65e88e') return;
-  const label = {ru:'Демо 3D-тур',en:'3D demo tour',he:'סיור תלת־ממדי להדגמה'}[currentLanguage];
-  const link = el('a', label, 'outline mango-demo-tour');
-  link.href = '/tour/ee9b748ce572618f6de5/v9/';
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.style.marginTop = '8px';
-  container.append(link);
-}
-
 async function render() {
   try {
     const properties = (await getProperties()).filter(property => property.visible);
@@ -153,7 +141,7 @@ async function render() {
       const price = localizeProperty(property, 'price');
       if (price) content.append(el('p', price, 'price'));
       content.append(amenities());
-      const link = el('a', t('details'), 'outline'); link.href = detailUrl(property.id); content.append(link); appendMangoTour(content, property); card.append(content); cards.append(card);
+      const link = el('a', t('details'), 'outline'); link.href = detailUrl(property.id); content.append(link); card.append(content); cards.append(card);
     });
   } catch (error) {
     const target = document.getElementById('cards') || document.querySelector('main');
@@ -179,7 +167,7 @@ function renderDetail(properties, id) {
   (property.photos || []).forEach(item => gallery.append(photo(item, name)));
   if (property.video) gallery.append(videoPreview(property.video, name, property.photos?.[0]));
   section.append(gallery, amenities());
-  const info = el('div', undefined, 'detail-info'); info.append(el('h2', t('about')), el('p', localizeProperty(property, 'description')), el('h3', localizeProperty(property, 'price') || t('conditions'))); appendMangoTour(info, property); section.append(info); main.append(section);
+  const info = el('div', undefined, 'detail-info'); info.append(el('h2', t('about')), el('p', localizeProperty(property, 'description')), el('h3', localizeProperty(property, 'price') || t('conditions'))); section.append(info); main.append(section);
 }
 
 async function setLanguage(language) {
