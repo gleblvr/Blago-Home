@@ -159,7 +159,9 @@ function renderDetail(properties, id) {
   if (property.video) gallery.append(videoPreview(property.video, name, property.photos?.[0]));
   section.append(gallery);
   const info = el('div', undefined, 'tour-detail-copy');
-  info.append(el('h2', t('about')), el('p', localizeProperty(property, 'description')), el('h3', t('priceRequest'))); section.append(info); main.append(section);
+  info.append(el('h2', t('about')), el('p', localizeProperty(property, 'description')));
+  const facts=window.BLAGO_FEATURES.render(property,currentLanguage,false);if(facts)info.append(facts);
+  info.append(el('h3', t('priceRequest')));section.append(info);main.append(section);
 }
 
 async function setLanguage(language) {
