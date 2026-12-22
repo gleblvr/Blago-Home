@@ -116,6 +116,8 @@ function imageExtension(file) {
 }
 
 const descriptionLanguages = ['ru', 'en', 'he'];
+const factNumberFields = ["capacity","separate_beds","bedrooms","bathrooms","floor_area_m2","corporate_min_days"];
+const factAmenityFields = ["air_conditioning","wifi","kitchen","washing_machine","private_entrance","yard","parking","barbecue"];
 
 function translationSegments(text) {
   const encoder = new TextEncoder();
@@ -378,11 +380,15 @@ function edit(property) {
   pendingVideo = null;
   videoRemoved = false;
   const form = $('#editor');
-  ['name', 'location', 'sort_order'].forEach(key => {
+  ['name', 'location', 'sort_order', ...factNumberFields].forEach(key => {
     form.elements[key].value = property[key] ?? '';
   });
   descriptionLanguages.forEach(language => {
     form.elements[`description_${language}`].value = property.translations?.[language]?.description || (language === 'ru' ? property.description : '') || '';
+  });
+  factAmenityFields.forEach(key => {
+    const value=property.amenities?.[key];
+    form.elements['amenity_'+key].value=typeof value==='boolean'?(value?'yes':'no'):'';
   });
   form.elements.visible.checked = !property.archived_at;
   $('#upload').value = '';
@@ -558,6 +564,18 @@ $('#editor').onsubmit = async event => {
     descriptionLanguages.forEach(language => {
       translations[language] = {...(translations[language] || {}), description: descriptions[language]};
     });
+    const facts = {};
+    for(const key of factNumberFields){
+      const field=form.elements[key];
+      if(!field.checkValidity())throw new Error('Проверьте характеристики квартиры.');
+      facts[key]=field.value===''?null:field.valueAsNumber;
+    }
+    const amenityValues = {};
+    for(const key of factAmenityFields){
+      const value=form.elements['amenity_'+key].value;
+      if(value==='yes'||value==='no')amenityValues[key]=value==='yes';
+    }
+    facts.amenities=Object.keys(amenityValues).length?amenityValues:null;
     const sortOrder = await placePropertyAtSortOrder(editing, Number(form.elements.sort_order.value));
     const property = {
       id: editing,
@@ -567,6 +585,7 @@ $('#editor').onsubmit = async event => {
       description: descriptions.ru,
       translations,
       sort_order: sortOrder,
+      ...facts,
       archived_at: form.elements.visible.checked ? null : (existing?.archived_at || new Date().toISOString())
     };
     await request('/rest/v1/properties?on_conflict=id', {
