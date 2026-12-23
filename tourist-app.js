@@ -49,7 +49,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-html]').forEach(node => { const value = dictionary[node.dataset.i18nHtml]; if (value !== undefined) node.innerHTML = value; });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => { const value = dictionary[node.dataset.i18nAria]; if (value !== undefined) node.setAttribute('aria-label', value); });
   document.querySelectorAll('[data-brand-link]').forEach(node => { node.href = staticRoute ? staticPath(currentLanguage) : '?lang=' + currentLanguage; node.setAttribute('aria-label', dictionary.brandHome); });
-  document.querySelectorAll('[data-business-link]').forEach(node => { node.href = 'business/?lang=' + currentLanguage; });
+  document.querySelectorAll('[data-business-link]').forEach(node => { node.href = '/business/static/' + currentLanguage + '/'; });
   document.getElementById('menu').setAttribute('aria-label', dictionary.openMenu);
   const languageSelect = document.getElementById('language-select');
   languageSelect.value = currentLanguage;
