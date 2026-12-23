@@ -124,6 +124,16 @@ async function render() {
     const id = propertyParam();
     if (id) return renderDetail(properties, id);
     const cards = document.getElementById('cards');
+    const caption = document.querySelector('[data-i18n="catalogCaption"]');
+    const totals = ['capacity','separate_beds'].map(key => {
+      const values = properties.map(p => p[key] == null || p[key] === '' ? NaN : Number(p[key]));
+      return values.length && values.every(v => Number.isInteger(v) && v > 0) ? values.reduce((a,b)=>a+b,0) : null;
+    });
+    if (caption && totals.every(v => v !== null)) {
+      const [guests,beds] = totals;
+      const summary = {he:`קיבולת כוללת: עד ${guests} אורחים, ${beds} מקומות שינה נפרדים.`,en:`Total capacity: up to ${guests} guests, ${beds} separate sleeping places.`,ru:`Общая вместимость: до ${guests} гостей, ${beds} отдельных спальных мест.`}[currentLanguage];
+      caption.textContent = t('catalogCaption') + ' ' + summary;
+    }
     cards.replaceChildren();
     if (!properties.length) cards.append(el('p', t('empty'), 'empty'));
     properties.forEach(property => {
