@@ -62,7 +62,14 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
     box(2.579,-1.335,.07,.637,y,h,milk,.016)
     box(2.531,-1.574,.036,.035,y+h-.255,.19,steel,.012)
   }
-  oven(2.89,-1.342,1.468,.522,.424,.336,'76736e')
+  // Local oven front (+Z) turns toward the fridge handles (-X).
+  const ovenStart=V.length
+  oven(0,0,1.468,.522,.424,.336,'76736e')
+  for(let i=ovenStart;i<V.length;i+=9){
+    const x=V[i],nx=V[i+3]
+    V[i]=2.89-V[i+2]; V[i+2]=-1.342+x
+    V[i+3]=-V[i+5]; V[i+5]=nx
+  }
   // Dining area against the partition, red sofa and wall-mounted TV.
   table(.659,-.48,.77,1.33,.765,'eff4ef')
   for(const z of [-.8,-.17]){
@@ -103,18 +110,21 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
   }
   // Bathroom: shower to the left on entry, WC ahead, basin and shelf to the right.
   box(-1.132,1.841,2.008,2.01,.001,.009,'c79f81')
-  box(-1.557,2.47,.992,.754,.011,.024,'d9b699')
-  round(-1.559,2.477,.035,.054,.054,.006,steel)
-  box(-1.577,2.826,.036,.04,.876,1.129,steel,.014)
-  box(-1.577,2.773,.311,.098,1.03,.046,steel,.02)
-  round(-1.577,2.694,1.852,.096,.096,.076,steel,'z')
-  box(-1.58,2.817,.04,.242,1.859,.034,steel)
-  base(-1.81,1.53,.455,.369,.317,enamel,.084)
-  round(-1.801,1.53,.274,.253,.162,.14,milk,'y',1.21)
-  round(-1.801,1.53,.417,.305,.196,.036,milk)
-  round(-1.801,1.53,.454,.226,.129,.009,'b8c8cc')
-  box(-2.049,1.53,.191,.432,.578,.384,milk,.042)
-  box(-2.06,1.53,.069,.065,.375,.25,enamel)
+  box(-.523,2.47,.766,.754,.011,.024,'d9b699')
+  round(-.52,2.477,.035,.054,.054,.006,steel)
+  box(-.52,2.826,.036,.04,.876,1.129,steel,.014)
+  box(-.52,2.773,.311,.098,1.03,.046,steel,.02)
+  round(-.52,2.694,1.852,.096,.096,.076,steel,'z')
+  box(-.52,2.817,.04,.242,1.859,.034,steel)
+  for(const x of [-.886,-.101])box(x,2.09,.03,.03,.035,1.94,steel)
+  box(-.494,2.09,.812,.03,1.96,.035,steel)
+  box(-.494,2.09,.812,.03,.028,.03,steel)
+  base(-1.81,1.84,.455,.369,.317,enamel,.084)
+  round(-1.801,1.84,.274,.253,.162,.14,milk,'y',1.21)
+  round(-1.801,1.84,.417,.305,.196,.036,milk)
+  round(-1.801,1.84,.454,.226,.129,.009,'b8c8cc')
+  box(-2.049,1.84,.191,.432,.578,.384,milk,.042)
+  box(-2.06,1.84,.069,.065,.375,.25,enamel)
   box(-.688,1.018,.522,.369,.653,.132,enamel,.06,true)
   round(-.688,1.062,.771,.312,.223,.078,milk)
   round(-.688,1.062,.85,.254,.168,.006,'b6d0d2')

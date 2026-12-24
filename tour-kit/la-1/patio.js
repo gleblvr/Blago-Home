@@ -2,8 +2,7 @@ export function patio({box,table,chair,D,O,M,T}){
   // A short landing joins the gate to the existing entrance without moving it.
   box(-.05,-3.89,6.7,1.92,-.13,.13,'cfbda4')
   box(3.84,-1.795,1.08,3.99,-.13,.13,'bcae99')
-  for(let i=0;i<17;i++)for(let j=0;j<5;j++)
-    box(-3.203+i*.394,-3.123-j*.384,.388,.378,0,.008,['dfd2bd','d7c6ae','d9cbb6'][(i+j*j)%3])
+  box(-.05,-3.89,6.7,1.92,0,.009,'568538')
   // Mango-style timber pickets over a low plinth.
   function fence(x,z,n,across){
     const w=across?n*.1:.11,d=across?.11:n*.1
@@ -26,6 +25,4 @@ export function patio({box,table,chair,D,O,M,T}){
   table(1.192,-4.104,1.155,.622,.748,'946141')
   for(const [x,z,dx,dz] of [[.326,-4.15,-1,0],[2.052,-4.15,1,0],[1.19,-4.553,0,-1]])
     chair(x,z,dx,dz,'70412c')
-  for(const y of [.12,.65,1])box(4.345,-1.79,.046,3.98,y,.05,M)
-  for(let i=0;i<=8;i++)box(4.345,.185-i*.49,.039,.04,0,1.04,M)
 }

@@ -1,19 +1,20 @@
+import uv from './uv.js'
 import {furnish} from './furnishings.js'
 import {patio} from './patio.js'
-// LA 1, stage 2. Local axes: kitchen window at -Z, entrance at +X.
+// LA 1, stage 3. Local axes: kitchen window at -Z, entrance at +X.
 // All dimensions are estimates from the listing, in metres.
 export default {
-  name:'LA 1',
+  name:'LA 1', atlas:'atlas.webp', uv,
   planView:[0,1.51], size:[7.9,7.9], center:[.43,.65,-.95],
   rooms:[
     {names:['Гостиная','Living room','סלון'],pin:[1.6,1.67],
      camera:[2.12,-.29,3.06,.29],photos:['2.jpg','4.jpg']},
     {names:['Кухня','Kitchen','מטבח'],pin:[1.75,-1.62],
-     camera:[1.75,-.77,.023,.36],photos:['1.jpg','6.jpg']},
+     camera:[1.66,-.69,.43,.25],photos:['1.jpg','6.jpg']},
     {names:['Спальня','Bedroom','חדר שינה'],pin:[-1.73,-1.29],
      camera:[-.34,-2.21,-2.57,.38],photos:['7.jpg','3.jpg','8.jpg']},
     {names:['Санузел','Bathroom','חדר רחצה'],pin:[-1.04,1.92],
-     camera:[-.31,1.34,-1.84,.28],photos:['5.jpg']},
+     camera:[-.212,1.32,-2.30,.49],photos:['5.jpg']},
     {names:['Двор','Yard','חצר'],pin:[-.8,-3.94],
      camera:[2.968,-3.375,-1.26,.25],photos:[]}
   ],
@@ -30,8 +31,8 @@ export default {
     box(-1.11,1.84,2.22,2.18,-.12,.12,'cba784')
     H(-3.4,-2.34,-2.93);H(-2.34,-.78,-2.93,true)
     H(-.78,.88,-2.93);H(.88,2.81,-2.93,true);H(2.81,3.3,-2.93)
-    L(-2.93,.75,-3.4);H(-3.4,0,.75)
-    L(.75,2.93,-2.22);H(-2.22,3.3,2.93)
+    L(-2.93,.75,-3.4);H(-3.4,-2.22,.75);H(-2.22,0,.75)
+    L(.75,2.93,-2.22);H(-2.22,0,2.93);H(0,3.3,2.93)
     const entry=[3.3,-.93,.01]
     L(-2.93,entry[1],entry[0]);L(entry[2],2.93,entry[0])
     box(entry[0],(entry[1]+entry[2])/2,.22,entry[2]-entry[1],0,.014,'a67e55')
