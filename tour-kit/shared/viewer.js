@@ -65,7 +65,8 @@ const cut=apt.build(models)
 const {tex,uvData}=await materials(apt,V)
 const imgs=[],labels=apt.rooms.map(r=>r.pin)
 const rooms=apt.rooms.map(r=>[...r.camera,r.photos.map(src=>imgs.push(src)-1)])
-let langEl=$('#lang'),room=0,overview=true,x,z,yaw=.38,pitch=.91,zoom=1,slide=0,txt,dirty=true
+const [planYaw,planPitch]=apt.planView??[.38,.91]
+let langEl=$('#lang'),room=0,overview=true,x,z,yaw=planYaw,pitch=planPitch,zoom=1,slide=0,txt,dirty=true
 const navEl=$('nav'),foot=$('footer'),buttons=[...rooms.map((r,i)=>{let b=document.createElement('button'),p=document.createElement('button');strip.append(b);pins.append(p);b.onclick=p.onclick=()=>go(i);return b})]
 function ui(){
 const controls=words[langEl.selectedIndex];txt=apt.rooms.map(r=>r.names[langEl.selectedIndex]);document.documentElement.lang=['ru','en','he'][langEl.selectedIndex]
@@ -76,7 +77,7 @@ function go(i){room=i;if(!g){show(0);return}overview=false;[x,z,yaw,pitch]=rooms
 function show(n){let list=rooms[room][4];if(!list.length)return;slide=(n+list.length)%list.length;shot.src=imgs[list[slide]];caption.textContent=txt[room]+'   '+(slide+1)+' / '+list.length;prev.hidden=next.hidden=list.length===1;if(!gallery.open)gallery.showModal()}
 photo.onclick=()=>show(0);next.onclick=()=>show(slide+1);prev.onclick=()=>show(slide-1);closePic.onclick=()=>gallery.close()
 langEl.selectedIndex=max(0,['ru','en','he'].indexOf(new URLSearchParams(location.search).get('lang')||navigator.language.slice(0,2)));langEl.onchange=ui
-plan.onclick=()=>{overview=true;yaw=.38;pitch=.91;zoom=1;ui()};walk.onclick=()=>go(room)
+plan.onclick=()=>{overview=true;yaw=planYaw;pitch=planPitch;zoom=1;ui()};walk.onclick=()=>go(room)
 foot.hidden=false;msg.hidden=true;ui()
 if(!g){msg.hidden=false;msg.textContent='WebGL 2 unavailable · '+words[langEl.selectedIndex][2];walk.hidden=plan.hidden=pins.hidden=true;return}
 let program=g.createProgram()

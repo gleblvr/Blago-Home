@@ -28,7 +28,7 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
     box(x,-2.24,.655,.038,y,h,milk,.009)
     box(x,-2.197,.175,.05,y+h-.075,.028,steel,.012)
   }
-  box(1.705,-2.55,2.02,.64,.86,.046,'ede5d9',.009)
+  box(1.965,-2.55,2.54,.64,.86,.046,'ede5d9',.009)
   box(1.06,-2.54,.585,.455,.91,.058,milk,.014)
   for(const x of [.918,1.2]){
     round(x,-2.56,.969,.119,.119,.012,M)
@@ -57,12 +57,12 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
   round(2.45,-2.615,.91,.093,.093,.204,steel,'y',.07/.093)
   round(2.45,-2.615,1.112,.071,.071,.022,M)
   box(2.56,-2.615,.026,.024,.95,.142,M,.01)
-  base(2.91,-1.563,.619,.64,1.465,'d4d6d5',.024)
+  base(2.91,-1.335,.619,.64,1.465,'d4d6d5',.024)
   for(const [y,h] of [[.05,1.018],[1.083,.375]]){
-    box(2.579,-1.563,.07,.637,y,h,milk,.016)
-    box(2.531,-1.802,.036,.035,y+h-.255,.19,steel,.012)
+    box(2.579,-1.335,.07,.637,y,h,milk,.016)
+    box(2.531,-1.574,.036,.035,y+h-.255,.19,steel,.012)
   }
-  oven(2.89,-1.57,1.468,.522,.424,.336,'76736e')
+  oven(2.89,-1.342,1.468,.522,.424,.336,'76736e')
   // Dining area against the partition, red sofa and wall-mounted TV.
   table(.659,-.48,.77,1.33,.765,'eff4ef')
   for(const z of [-.8,-.17]){
@@ -84,21 +84,14 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
   for(const x of [.547,1.064])box(x,2.703,.039,.238,.462,.299,milk)
   box(.806,2.7,.567,.26,.754,.035,milk)
   for(let i=0;i<4;i++)box(1.22+i*.116,2.644,.105,.119,.013,.12,['db4586','edbe36','368396','454f9e'][i],.013)
-  // Headboards face the far wall. Rotate both the bed meshes and the collision rectangles.
-  function westBed(z,w,color){
-    const offset=V.length
-    bed(z,-2.26,w,-1,color)
-    for(let i=offset;i<V.length;i+=9)for(const j of [i,i+3]){
-      const t=V[j];V[j]=V[j+2];V[j+2]=t
-    }
-    const [l,t,r,b]=solid.pop();solid.push([t,l,b,r])
-  }
-  box(-1.627,-.988,2.81,2.657,.001,.012,'514440')
-  westBed(.112,.925,'f3a088');westBed(-1.444,1.245,'efebe6')
-  base(-3.06,-.624,.48,.489,.431,oak)
-  box(-2.819,-.624,.018,.414,.088,.246,'49322b')
-  box(-3.315,-.624,.039,.495,.79,.91,M)
-  box(-3.289,-.624,.012,.425,.834,.826,'bbcdd2')
+  // Entering from +X, the wall on the left is at +Z.
+  box(-1.67,-.99,2.95,2.657,.001,.012,'514440')
+  bed(-.665,-.36,.925,1,'f3a088')
+  bed(-2.6,-.36,1.245,1,'efebe6')
+  base(-1.55,.425,.48,.489,.431,oak)
+  box(-1.55,.178,.414,.018,.088,.246,'49322b')
+  box(-1.55,.66,.495,.039,.79,.91,M)
+  box(-1.55,.634,.425,.012,.834,.826,'bbcdd2')
   base(-2.995,-2.49,.615,.714,1.933,'724832')
   for(const z of [-2.665,-2.315]){
     box(-2.672,z,.031,.34,.4,1.49,'956549')

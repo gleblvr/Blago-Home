@@ -4,14 +4,14 @@ import {patio} from './patio.js'
 // All dimensions are estimates from the listing, in metres.
 export default {
   name:'LA 1',
-  size:[7.9,7.9], center:[.43,.65,-.95],
+  planView:[0,1.51], size:[7.9,7.9], center:[.43,.65,-.95],
   rooms:[
     {names:['Гостиная','Living room','סלון'],pin:[1.6,1.67],
-     camera:[2.12,-.29,-.27,.29],photos:['2.jpg','4.jpg']},
+     camera:[2.12,-.29,3.06,.29],photos:['2.jpg','4.jpg']},
     {names:['Кухня','Kitchen','מטבח'],pin:[1.75,-1.62],
      camera:[1.75,-.77,.023,.36],photos:['1.jpg','6.jpg']},
     {names:['Спальня','Bedroom','חדר שינה'],pin:[-1.73,-1.29],
-     camera:[-.277,-2.05,-2.19,.38],photos:['7.jpg','3.jpg','8.jpg']},
+     camera:[-.34,-2.21,-2.57,.38],photos:['7.jpg','3.jpg','8.jpg']},
     {names:['Санузел','Bathroom','חדר רחצה'],pin:[-1.04,1.92],
      camera:[-.31,1.34,-1.84,.28],photos:['5.jpg']},
     {names:['Двор','Yard','חצר'],pin:[-.8,-3.94],
@@ -32,15 +32,17 @@ export default {
     H(-.78,.88,-2.93);H(.88,2.81,-2.93,true);H(2.81,3.3,-2.93)
     L(-2.93,.75,-3.4);H(-3.4,0,.75)
     L(.75,2.93,-2.22);H(-2.22,3.3,2.93)
-    L(-2.93,-.93,3.3);L(.01,2.93,3.3)
+    const entry=[3.3,-.93,.01]
+    L(-2.93,entry[1],entry[0]);L(entry[2],2.93,entry[0])
+    box(entry[0],(entry[1]+entry[2])/2,.22,entry[2]-entry[1],0,.014,'a67e55')
     L(-2.93,-2.62,0);L(-1.73,.93,0);L(1.75,2.93,0)
     // The shower is recessed behind a short tiled return.
     L(2.08,2.93,-.98)
     patio(models)
     furnish(models)
-    // Entrance door folded inward along the side of the living room.
-    box(2.84,.006,.851,.055,0,2.068,'b88252',0,true)
-    box(2.5,-.04,.126,.065,.994,.035,'99958e')
+    // Open leaf on the landing, with the same threshold in both views.
+    box(3.76,.006,.851,.055,0,2.068,'b88252',0,true)
+    box(4.1,-.04,.126,.065,.994,.035,'99958e')
     const cut=finish(2.65)
     const trim='f5eee4'
     function door(x,a,b){
@@ -49,7 +51,7 @@ export default {
       box(x,(a+b)/2,.17,b-a,2.08,.055,trim)
 
     }
-    door(3.3,-.93,.01);door(0,-2.62,-1.73);door(0,.93,1.75)
+    door(...entry);door(0,-2.62,-1.73);door(0,.93,1.75)
     for(const [x,w] of [[-1.56,1.56],[1.845,1.93]]){
       box(x,-2.93,w,.15,2.18,.05,trim)
       box(x,-2.93,.055,.14,1,1.2,trim)
