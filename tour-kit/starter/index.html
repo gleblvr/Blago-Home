@@ -1,0 +1,16 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>3D · BLAGO home</title>
+<link rel="stylesheet" href="../shared/tour.css">
+<canvas id="scene"></canvas><div id="pins"></div><header><div class="brand"><b>BLAGO <i>home</i></b>　<span id="name"></span></div><select id="lang" aria-label="Language"><option>RU</option><option>EN</option><option>HE</option></select></header>
+<div id="pad" hidden><button>↑</button><button>←</button><button>↓</button><button>→</button></div><nav hidden><button>+</button><button>−</button></nav>
+<footer hidden><div id="hint"></div><div id="modes"><button id="plan"></button> <button id="walk"></button> <button id="photo"></button></div><div id="strip"></div></footer>
+<dialog id="gallery"><img id="shot"><section><button id="prev">‹</button><span id="caption"></span><button id="next">›</button><button id="closePic">✕</button></section></dialog><div id="msg">3D …</div>
+<script type="module">
+import {start} from '../shared/viewer.js'
+import apartment from './apartment.js'
+start(apartment).catch(error=>{
+  console.error(error)
+  const msg=document.querySelector('#msg')
+  msg.hidden=false
+  msg.textContent='Обновите страницу · Reload page · רעננו את הדף'
+})
+</script></html>
