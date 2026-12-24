@@ -147,5 +147,55 @@
     <div class="tour-footer tour-wrap"><a class="brand" href="./" data-brand-link><span class="brand-lockup"><img class="brand-logo" data-site-asset="brand_logo" alt="BLAGO home"><small data-i18n="brandSubtitle">החופשה שלכם מתחילה כאן</small></span></a><div><strong data-i18n="footerQuick">קישורים מהירים</strong><a href="#properties" data-i18n="navProperties">הדירות שלנו</a><a href="#why" data-i18n="navAbout">למה אנחנו</a><a href="/business/static/he/" data-business-link data-i18n="businessWorkers">לעובדים זרים</a></div><div class="footer-contacts"><strong data-i18n="contactHeading">יצירת קשר</strong><div class="contact-person"><span data-i18n="natalie">נטלי</span><a class="whatsapp-link" href="https://wa.me/972542109127" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+972542109127">054-210-9127</a><button type="button" class="copy-phone" data-phone="0542109127" data-i18n="copyNumber">העתקה</button></div><span class="copy-status" aria-live="polite"></span></div></div>
     <div class="tour-footer-bottom tour-wrap"><span>© <span id="year"></span> BLAGO home</span><span><span data-i18n="photoCredit">צילום אילת</span>: <a href="https://commons.wikimedia.org/wiki/File:Eilat2.jpg" target="_blank" rel="noopener">Tango7000 / Wikimedia Commons</a> · Public domain</span></div>
   </footer>
+  <script>
+/* BLAGO public-site analytics; no contact details or message contents in custom events. */
+(() => {
+  if (window.BLAGO_ANALYTICS) return;
+  const id = 'G-9Y5VCKRWET';
+  const route = location.pathname.match(/^\/(business\/)?static\/(he|en|ru)(?:\/([^/]+))?/);
+  const query = new URLSearchParams(location.search);
+  const property = query.get('property') || route?.[3] || '';
+  const business = location.pathname.startsWith('/business/');
+  const context = () => ({site_section: business ? 'business' : 'tourist', site_language: document.documentElement.lang || 'he', ...(property && /^[a-zA-Z0-9_-]{1,100}$/.test(property) ? {property_id:property} : {})});
+  window.dataLayer = window.dataLayer || [];
+  if (!window.gtag) window.gtag = function(){window.dataLayer.push(arguments);};
+  const g = window.gtag;
+  const existing = [...document.scripts].some(s => s.src.includes('googletagmanager.com/gtag/js'));
+  if (!existing) {
+    g('js', new Date());
+    g('config', id, {send_page_view:true, allow_google_signals:false, allow_ad_personalization_signals:false});
+    const tag = document.createElement('script'); tag.async = true; tag.src = 'https://www.googletagmanager.com/gtag/js?id='+id; document.head.append(tag);
+  }
+  const send = (name, extra={}) => g('event',name,{...context(),...extra,send_to:id});
+  window.BLAGO_ANALYTICS = {send};
+  document.addEventListener('click', e => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+    const a = target.closest('a[href]');
+    const href = a?.getAttribute('href') || '';
+    const position = target.closest('footer') ? 'footer' : target.closest('header') ? 'header' : target.closest('.tour-detail,.detail') ? 'property' : 'body';
+    if (/^tel:/i.test(href)) send('phone_click',{contact_position:position});
+    else if (a && /^(wa\.me|(?:api|web)\.whatsapp\.com)$/i.test(a.hostname)) send('whatsapp_click',{contact_position:position});
+    else if (target.closest('.copy-phone')) send('phone_copy',{contact_position:position});
+    else if (a && /(?:^|[\/#_-])(?:3d|virtual-tour|mango-v[89]|tour-3d)(?:[\/#_.?-]|$)/i.test(href)) send('tour_start');
+    else if (a && /#contacts?$/.test(href)) send('contact_click',{contact_position:position});
+  },true);
+  document.addEventListener('change',e => {
+    if (e.target?.id === 'language-select' && ['he','en','ru'].includes(e.target.value) && e.target.value !== document.documentElement.lang) send('language_change',{target_language:e.target.value});
+  },true);
+  document.addEventListener('play',e => { if(e.target instanceof HTMLVideoElement && !e.target.dataset.analyticsPlayed){e.target.dataset.analyticsPlayed='1';send('property_video_start');}},true);
+  const initial = () => {
+    if(business) send('business_page_view');
+    if(property) send('property_view');
+    const gallery = document.querySelector('.tour-gallery,.gallery');
+    if(gallery && 'IntersectionObserver' in window){ const io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){send('gallery_view');io.disconnect();}},{threshold:0.1});io.observe(gallery);}
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initial,{once:true});else initial();
+  if(property && 'MutationObserver' in window && !document.querySelector('.tour-gallery,.gallery')){
+    const observer = new MutationObserver(()=>{const gallery=document.querySelector('.tour-gallery,.gallery');if(!gallery)return;observer.disconnect();if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){send('gallery_view');io.disconnect();}},{threshold:0.1});io.observe(gallery);}});
+    observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
+  }
+})();
+  </script>
 </body>
 </html>
