@@ -140,6 +140,41 @@ async function render() {
   }
 }
 
+function appendMangoTour(section) {
+  const url = '/tour/mango-v9/?lang=' + currentLanguage;
+  const [open, close] = {
+    ru: ['Открыть 3D-тур', 'Закрыть 3D-тур'],
+    en: ['Explore in 3D', 'Close 3D tour'],
+    he: ['פתיחת סיור תלת־ממדי', 'סגירת סיור תלת־ממדי']
+  }[currentLanguage];
+  const button = el('button', open, 'mango-toggle');
+  button.type = 'button';
+  button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', 'mango-viewer');
+  const panel = el('div');
+  panel.id = 'mango-viewer';
+  panel.hidden = true;
+  button.onclick = () => {
+    if (panel.hidden) {
+      const frame = el('iframe');
+      frame.title = section.querySelector('h1').textContent + ' · ' + open;
+      frame.allowFullscreen = true;
+      frame.src = url;
+      if (typeof window.gtag === 'function') window.gtag('event', 'tour_start', {site_language:currentLanguage,property_id:propertyParam()});
+      panel.append(frame);
+      panel.hidden = false;
+      button.textContent = close;
+      button.scrollIntoView({block: 'start'});
+    } else {
+      panel.replaceChildren();
+      panel.hidden = true;
+      button.textContent = open;
+    }
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+  };
+  section.append(button, panel);
+}
+
 function renderDetail(properties, id) {
   const property = properties.find(item => item.id === id);
   const main = document.querySelector('main'); main.replaceChildren();
@@ -154,6 +189,7 @@ function renderDetail(properties, id) {
   document.querySelector('meta[property="og:title"]').content = document.title;
   if (detailDescription) document.querySelector('meta[property="og:description"]').content = detailDescription;
   section.append(el('div', t('detailEyebrow'), 'tour-kicker'), el('h1', name));
+  if (id === 'property-338ac7a2-8233-4798-bb04-50374a65e88e') appendMangoTour(section);
   const gallery = el('div', undefined, 'tour-gallery');
   (property.photos || []).forEach(item => gallery.append(photo(item, name)));
   if (property.video) gallery.append(videoPreview(property.video, name, property.photos?.[0]));

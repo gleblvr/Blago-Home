@@ -20,3 +20,7 @@
 .tour-gallery .tour-photo:not(.playing){aspect-ratio:auto}.tour-gallery .tour-photo:not(.playing) img{position:static;width:100%;height:auto;object-fit:contain}.tour-gallery .tour-photo.playing{aspect-ratio:1.7}
 .footer-contacts{min-width:0}.contact-person{display:grid;grid-template-columns:minmax(62px,auto) auto;align-items:center;justify-content:start;column-gap:10px;row-gap:2px;margin:0 0 14px;font-size:14px}.contact-person>span{font-weight:700;color:#fff}.tour-footer .contact-person .whatsapp-link{grid-row:1 / span 2;display:block;width:27px;height:27px;margin:0;background:url('assets/whatsapp.svg') center/27px 27px no-repeat;font-size:0}.contact-person a[href^="tel:"]{direction:ltr;unicode-bidi:embed}.copy-phone{grid-column:2;justify-self:start;border:0;background:transparent;padding:0;color:#9fbbca;font-size:12px;text-decoration:underline;cursor:pointer}.copy-phone:hover{color:#fff}.copy-status{display:block;min-height:18px;color:#72d8a7;font-size:12px}
 
+
+.mango-toggle{display:block;margin-top:18px;padding:12px 22px;border:none;border-radius:24px;background:var(--sea);color:white;font:inherit;font-weight:700;cursor:pointer;scroll-margin-top:14px}
+.mango-toggle:hover,.mango-toggle[aria-expanded=true]{background:var(--night)}
+#mango-viewer iframe{display:block;width:100%;height:min(72vh,740px);height:min(72dvh,740px);margin-top:12px;border:0;border-radius:16px;background:var(--night)}
