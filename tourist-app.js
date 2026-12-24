@@ -140,8 +140,8 @@ async function render() {
   }
 }
 
-function appendMangoTour(section) {
-  const url = '/tour/mango-v9/?v=3&lang=' + currentLanguage;
+function appendTour(section, path) {
+  const url = path + '&lang=' + currentLanguage;
   const [open, close] = {
     ru: ['Открыть 3D-тур', 'Закрыть 3D-тур'],
     en: ['Explore in 3D', 'Close 3D tour'],
@@ -189,7 +189,8 @@ function renderDetail(properties, id) {
   document.querySelector('meta[property="og:title"]').content = document.title;
   if (detailDescription) document.querySelector('meta[property="og:description"]').content = detailDescription;
   section.append(el('div', t('detailEyebrow'), 'tour-kicker'), el('h1', name));
-  if (id === 'property-338ac7a2-8233-4798-bb04-50374a65e88e') appendMangoTour(section);
+  if (id === 'property-338ac7a2-8233-4798-bb04-50374a65e88e') appendTour(section, '/tour/mango-v9/?v=3');
+  else if (id === 'la-1') appendTour(section, '/tour/la-1/?v=1');
   const gallery = el('div', undefined, 'tour-gallery');
   (property.photos || []).forEach(item => gallery.append(photo(item, name)));
   if (property.video) gallery.append(videoPreview(property.video, name, property.photos?.[0]));
