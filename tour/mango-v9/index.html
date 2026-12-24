@@ -4,23 +4,21 @@
 @media(max-width:700px){header{inset:12px 10px auto}button,select,.brand{font-size:12px;padding:11px}b{font-size:15px}header i{display:none}#pins button{font-size:10px;padding:5px 7px}#hint{font-size:11px}#strip button{font-size:12px}}
 @media(max-height:550px){#hint{display:none}nav,#pad{bottom:78px}header{top:7px}footer{bottom:0}}
 @media(max-width:700px){
-  /* Keep the 140px walking pad clear, including its touch area. */
-  #pad:not([hidden]) ~ footer{pointer-events:none}
-  #pad:not([hidden]) ~ footer #strip,
-  #pad:not([hidden]) ~ footer #hint + div{pointer-events:auto}
-  #pad:not([hidden]) ~ footer #hint,
-  #pad:not([hidden]) ~ footer #hint + div{
-    align-self:flex-end;margin-right:8px;max-width:calc(95% - 156px)
+  footer.walking{pointer-events:none}
+  footer.walking #strip,footer.walking #modes{pointer-events:auto}
+  footer.walking #hint,footer.walking #modes{
+    align-self:flex-end;margin-right:10px;max-width:calc(95% - 160px)
   }
-  #pad:not([hidden]) ~ footer #hint + div{
-    display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px
-  }
-  #pad:not([hidden]) ~ footer #hint + div button{padding-inline:clamp(5px,calc(10vw - 29px),11px)}
+  footer.walking #modes{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+}
+@media(max-width:425px){
+  footer.walking #modes{display:grid;grid-template-columns:1fr;width:112px}
+  footer.walking #modes button{padding:9px 5px;min-height:36px}
 }
 </style>
 <canvas id="scene"></canvas><div id="pins"></div><header><div class="brand"><b>BLAGO <i>home</i></b>　Mango</div><select id="lang" aria-label="Language"><option>RU</option><option>EN</option><option>HE</option></select></header>
 <div id="pad" hidden><button>↑</button><button>←</button><button>↓</button><button>→</button></div><nav hidden><button>+</button><button>−</button></nav>
-<footer hidden><div id="hint"></div><div><button id="plan"></button> <button id="walk"></button> <button id="photo"></button></div><div id="strip"></div></footer>
+<footer hidden><div id="hint"></div><div id="modes"><button id="plan"></button> <button id="walk"></button> <button id="photo"></button></div><div id="strip"></div></footer>
 <dialog id="gallery"><img id="shot"><section><button id="prev">‹</button><span id="caption"></span><button id="next">›</button><button id="closePic">✕</button></section></dialog><div id="msg">Mango · 3D …</div>
 <script>
 const $=s=>document.querySelector(s),g=scene.getContext('webgl2',{antialias:true,alpha:true})||software(scene)
@@ -334,7 +332,7 @@ function ui(){
 txt=words[langEl.selectedIndex];document.documentElement.lang=['ru','en','he'][langEl.selectedIndex]
 buttons.forEach((b,i)=>{b.innerHTML='<img src="'+imgs[rooms[i][4][0]]+'">'+txt[i];b.className=!overview&&i===room?'active':'';pins.children[i].textContent=txt[i]})
 plan.textContent=txt[6];walk.textContent=txt[7];photo.textContent=txt[8];hint.textContent=txt[overview?9:10]
-plan.className=overview?'active':'';walk.className=overview?'':'active';pins.hidden=!overview;pad.hidden=overview||!g;navEl.hidden=!overview||!g;dirty=true}
+plan.className=overview?'active':'';walk.className=overview?'':'active';pins.hidden=!overview;pad.hidden=overview||!g;foot.classList.toggle('walking',!pad.hidden);navEl.hidden=!overview||!g;dirty=true}
 function go(i){room=i;if(!g){show(0);return}overview=false;[x,z,yaw,pitch]=rooms[i];ui();buttons[i].scrollIntoView({block:'nearest',inline:'center'})}
 function show(n){let list=rooms[room][4];slide=(n+list.length)%list.length;shot.src=imgs[list[slide]];caption.textContent=txt[room]+'   '+(slide+1)+' / '+list.length;prev.hidden=next.hidden=list.length===1;if(!gallery.open)gallery.showModal()}
 photo.onclick=()=>show(0);next.onclick=()=>show(slide+1);prev.onclick=()=>show(slide-1);closePic.onclick=()=>gallery.close()

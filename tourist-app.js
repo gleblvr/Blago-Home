@@ -141,7 +141,7 @@ async function render() {
 }
 
 function appendMangoTour(section) {
-  const url = '/tour/mango-v9/?lang=' + currentLanguage;
+  const url = '/tour/mango-v9/?v=3&lang=' + currentLanguage;
   const [open, close] = {
     ru: ['Открыть 3D-тур', 'Закрыть 3D-тур'],
     en: ['Explore in 3D', 'Close 3D tour'],

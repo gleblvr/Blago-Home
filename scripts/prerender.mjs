@@ -22,6 +22,32 @@ let browser;
 try {
   browser = await chromium.launch({headless:true});
   const page = await browser.newPage();
+  // Verify tap targets inside the same viewport as the embedded mobile tour.
+  const tour = await browser.newPage({viewport:{width:340,height:500},hasTouch:true});
+  for (const lang of ['ru','en','he']) {
+    await tour.goto(local+'/tour/mango-v9/?v=3&lang='+lang);
+    await tour.locator('#walk').tap();
+    await tour.locator('#pad').waitFor({state:'visible'});
+    for (const width of [284,324,340,354,394,430,600]) {
+      await tour.setViewportSize({width,height:width===394?610:500});
+      const gap = await tour.evaluate(()=>{
+        const pad = document.querySelector('#pad').getBoundingClientRect();
+        const modes = document.querySelector('#modes').getBoundingClientRect();
+        for (const btn of document.querySelectorAll('#pad button,#modes button')) {
+          const r = btn.getBoundingClientRect();
+          if (r.left<0 || r.right>innerWidth || r.top<0 || r.bottom>innerHeight ||
+              document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)!==btn)
+            throw Error('Unreachable control: '+btn.textContent+' at '+innerWidth);
+        }
+        return modes.left-pad.right;
+      });
+      if (gap<8) throw Error('Mango controls overlap: '+lang+' '+width);
+    }
+    await tour.locator('#plan').tap();
+    await tour.locator('#pad').waitFor({state:'hidden'});
+  }
+  await tour.close();
+  console.log('Mango mobile controls verified in all 3 languages');
   const urls = [];
   // Remove obsolete generated property routes before rebuilding.
   await rm(resolve(root,'static'),{recursive:true,force:true});
