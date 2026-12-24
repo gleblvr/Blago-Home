@@ -41,7 +41,18 @@
     for(const fact of rows){
       const item=document.createElement('li');item.dataset.featureKey=fact.key;
       const label=document.createElement('span');label.textContent=fact.label;item.append(label);
-      if(fact.value!==null){const strong=document.createElement('strong');strong.textContent=String(fact.value);item.append(strong);}
+      if (fact.value !== null) {
+        const value = document.createElement('strong');
+        value.textContent = String(fact.value);
+        item.append(value);
+      } else {
+        item.classList.add('property-feature-amenity');
+        const check = document.createElement('span');
+        check.className = 'property-feature-check';
+        check.setAttribute('aria-hidden', 'true');
+        check.textContent = '✓';
+        item.append(check);
+      }
       list.append(item);
     }
     section.append(list);return section;
