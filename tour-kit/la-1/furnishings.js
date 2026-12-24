@@ -45,7 +45,17 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
     round(2.386,z,.411,r,r,.03,c,'z')
   round(2.533,-2.22,.77,.043,.043,.026,'b0b3b4','z')
   box(2.248,-2.219,.15,.02,.76,.037,M)
-  box(2.34,-2.67,.74,.403,1.397,.042,O)
+  // Fixed opaque right sash. The left half stays open to the yard.
+  box(2.3275,-2.93,.965,.054,.99,1.24,'bbced4')
+  for(const z of [-2.966,-2.894]){
+    for(const x of [1.891,2.75])box(x,z,.036,.024,1.02,1.17,'f5eee4')
+    for(const y of [1.037,2.134])box(2.32,z,.86,.024,y,.036,'f5eee4')
+  }
+  for(const x of [2.062,2.62]){
+    box(x,-2.876,.042,.056,1.19,.26,steel)
+    box(x,-2.705,.042,.36,1.366,.031,steel)
+  }
+  box(2.34,-2.67,.74,.43,1.397,.042,O)
   function oven(x,z,y,w,d,h,c){
     box(x,z,w,d,y,h,c,.021)
     box(x-w*.072,z+d/2,w*.778,.016,y+.028,h-.056,'161b21')
@@ -53,7 +63,7 @@ export function furnish({box,base,table,chair,sofa,bed,V,solid,A,M,O,D,T}){
     for(const f of [.32,.68])round(x+w*.402,z+d/2,y+h*f,.026,.026,.021,T,'z')
     box(x-.035,z+d/2+.026,w*.59,.034,y+h-.042,.024,steel,.009)
   }
-  oven(2.398,-2.662,1.42,.55,.37,.308,'17191e')
+  oven(2.398,-2.656,1.439,.55,.37,.308,'17191e')
   round(2.45,-2.615,.91,.093,.093,.204,steel,'y',.07/.093)
   round(2.45,-2.615,1.112,.071,.071,.022,M)
   box(2.56,-2.615,.026,.024,.95,.142,M,.01)

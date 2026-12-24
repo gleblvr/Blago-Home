@@ -52,7 +52,10 @@ for (i,n,k,l,h,N,a,u,v,c),(x,y,w,d) in zip(faces,maps):
  light=np.ones((d,w))*(.938+.05*N[1]+.038*N[2]-.022*N[0])
  if k>=0 and w*d>12:
   grain=rng.normal(size=(d,w))
-  if c=='568538':
+  if c=='bbced4':
+   light+=.09*(B-1.5)+.055*np.cos(6*U+2*B)+.015*grain
+   light+=.065*np.exp(-((U+.36*B-2.88)/.09)**2)
+  elif c=='568538':
    light+=.165*grain+.107*noise(1.3,4)+.052*noise(15)+.03*np.sin(U*7)
   elif tile:
    step=.3 if bath else .6
