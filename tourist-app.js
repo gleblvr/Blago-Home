@@ -184,7 +184,10 @@ function renderDetail(properties, id) {
   const name = localizeProperty(property, 'name') || property.name;
   document.title = name + ' — BLAGO home';
   // Keep property-specific search metadata in sync with the visible description.
-  const detailDescription = localizeProperty(property, 'description').trim();
+  const factsForSearch = window.BLAGO_FEATURES.facts(property,currentLanguage,false).rows;
+  const numericFacts = factsForSearch.filter(f => ['capacity','separate_beds','bedrooms'].includes(f.key)).map(f => f.label + ': ' + f.value);
+  const searchLead = {he:'דירת נופש באילת ללא תיווך',en:'Direct holiday apartment rental in Eilat',ru:'Аренда квартиры в Эйлате без маклера'}[currentLanguage];
+  const detailDescription = [name,searchLead,...numericFacts,localizeProperty(property,'description').trim()].filter(Boolean).join('. ');
   if (detailDescription) document.querySelector('meta[name="description"]').content = detailDescription;
   document.querySelector('meta[property="og:title"]').content = document.title;
   if (detailDescription) document.querySelector('meta[property="og:description"]').content = detailDescription;
