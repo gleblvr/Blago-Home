@@ -1,0 +1,19 @@
+name: Trigger test preview
+on:
+  push:
+    branches: [test]
+permissions:
+  contents: read
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch preview build
+        env:
+          GH_TOKEN: ${{ secrets.BLAGO_TEST_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure BLAGO_TEST_DEPLOY_TOKEN in source repository Actions secrets"
+            exit 1
+          fi
+          gh api repos/gleblvr/BLAGO_Home_Test/dispatches --method POST -f event_type=blago-test-push
