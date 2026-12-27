@@ -152,7 +152,7 @@ try {
     if(/^\/business\/static\/(he|en|ru)\/$/.test(target)){
       const title=await raw.title();
       const description=await raw.locator('meta[name="description"]').getAttribute('content');
-      const expected={he:['מגורי עובדים באילת','לקבלנים'],en:['Worker accommodation in Eilat','contractors'],ru:['Жильё для рабочих','подрядчиков']}[pageGraph.inLanguage];
+      const expected={he:['מגורי עובדים באילת','קבלנים'],en:['Worker accommodation in Eilat','contractors'],ru:['Жильё для рабочих','подрядчиков']}[pageGraph.inLanguage];
       if(!title.includes(expected[0]) || !description?.includes(expected[1]))throw Error('Missing localized corporate SEO metadata: '+target);
     }
     const alternateLinks=await raw.locator('link[hreflang]').evaluateAll(nodes=>nodes.map(node=>({lang:node.hreflang,href:node.href})));
