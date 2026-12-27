@@ -1,3 +1,2 @@
 User-agent: *
-Allow: /
-Sitemap: https://blago-home.co.il/sitemap.xml
+Disallow: /
