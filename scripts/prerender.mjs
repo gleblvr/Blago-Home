@@ -21,7 +21,19 @@ const local = 'http://127.0.0.1:'+server.address().port;
 let browser;
 try {
   browser = await chromium.launch({headless:true});
+  // Public Storage media is not needed to render or verify SEO markup.
+  // Block browser downloads only; keep original URLs in the generated HTML.
+  const publicMedia = url => url.hostname === 'ljundbqybtmcyefgdiix.supabase.co' &&
+    /^\/storage\/v1\/object\/public\/(property-photos|property-videos|site-assets)\//.test(url.pathname);
+  const mediaUrls = new Set();
+  let skippedMedia = 0;
+  const skipMedia = async route => {
+    mediaUrls.add(route.request().url());
+    skippedMedia++;
+    await route.abort('blockedbyclient');
+  };
   const page = await browser.newPage();
+  await page.route(publicMedia, skipMedia);
   // Verify tap targets inside the same viewport as the embedded mobile tour.
   const tour = await browser.newPage({viewport:{width:340,height:500},hasTouch:true});
   for (const lang of ['ru','en','he']) {
@@ -133,6 +145,10 @@ try {
         const ogDescription=clone.querySelector('meta[property="og:description"]'); if(ogDescription) ogDescription.content=meta.content;
         return '<!doctype html>\n'+clone.outerHTML;
       },{origin,target,source,id,local});
+      // Include lazy-loaded media which never issued a browser request.
+      const sources = await page.locator('img[src], video[src], video[poster], source[src]').evaluateAll(nodes =>
+        nodes.flatMap(node => ['src','poster'].filter(attr=>node.hasAttribute(attr)).map(attr=>new URL(node.getAttribute(attr),document.baseURI).href)));
+      for(const source of sources) if(publicMedia(new URL(source))) mediaUrls.add(source);
       const dir=resolve(root,'.'+target);
       if(!dir.startsWith(root+sep))throw Error('Invalid output path');
       await mkdir(dir,{recursive:true});await writeFile(resolve(dir,'index.html'),html);
@@ -142,6 +158,7 @@ try {
   // Verify actual generated routes, with JavaScript enabled and disabled.
   const nojs = await browser.newContext({javaScriptEnabled:false});
   const raw = await nojs.newPage();
+  await raw.route(publicMedia, skipMedia);
   for (const url of urls) {
     const target = new URL(url).pathname;
     await raw.goto(local+target);
@@ -213,6 +230,24 @@ try {
   console.log('Verified property editor fields: '+expectedAdminFields.length);
   console.log('Verified localized property facts fixture (3 languages, unknown values omitted)');
   await page.unrouteAll({behavior:'wait'});
+  await raw.unrouteAll({behavior:'wait'});
+  // Check each unique public media URL once using HEAD, never download its body.
+  // Availability warnings do not block an otherwise valid SEO deployment.
+  const pendingMedia = [...mediaUrls];
+  let mediaFailures = 0;
+  await Promise.all(Array.from({length:Math.min(4,pendingMedia.length)},async()=>{
+    while(pendingMedia.length){
+      const url=pendingMedia.pop();
+      try {
+        const response=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(10000)});
+        if(!response.ok) throw Error('HTTP '+response.status);
+      } catch(error) {
+        mediaFailures++;
+        console.warn('Media availability warning: '+url+' ('+error.message+')');
+      }
+    }
+  }));
+  console.log('Blocked '+skippedMedia+' browser media requests; checked '+mediaUrls.size+' unique URLs via HEAD; warnings: '+mediaFailures);
   await nojs.close();
   console.log('Verified static and interactive routes: '+urls.length);
   const escapeXml=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
