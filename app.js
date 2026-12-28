@@ -52,7 +52,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(node => { const value = dictionary[node.dataset.i18n]; if (value !== undefined && !Array.isArray(value)) node.textContent = value; });
   document.querySelectorAll('[data-i18n-html]').forEach(node => { const value = dictionary[node.dataset.i18nHtml]; if (value !== undefined) node.innerHTML = value; });
   document.querySelectorAll('[data-i18n-aria]').forEach(node => { const value = dictionary[node.dataset.i18nAria]; if (value !== undefined) node.setAttribute('aria-label', value); });
-  document.querySelectorAll('[data-brand-link]').forEach(node => { node.href = (isBusinessPage ? 'business/' : './') + '?lang=' + currentLanguage; node.setAttribute('aria-label', dictionary.brandHome); });
+  document.querySelectorAll('[data-brand-link]').forEach(node => { node.href = staticPath(currentLanguage); node.setAttribute('aria-label', dictionary.brandHome); });
   document.querySelectorAll('[data-tourist-link]').forEach(node => { node.href = './?lang=' + currentLanguage; });
   document.getElementById('menu').setAttribute('aria-label', dictionary.openMenu);
   const languageSelect = document.getElementById('language-select');
@@ -116,7 +116,7 @@ async function getProperties() {
   return propertiesData;
 }
 
-function detailUrl(id) { if (staticRoute) return staticUrl(currentLanguage,id); return (isBusinessPage ? 'business/' : './') + '?property=' + encodeURIComponent(id) + '&lang=' + currentLanguage; }
+function detailUrl(id) { return staticPath(currentLanguage, id); }
 
 async function render() {
   try {
@@ -163,7 +163,7 @@ function renderDetail(properties, id) {
   const property = properties.find(item => item.id === id);
   const main = document.querySelector('main'); main.replaceChildren();
   const section = el('section', undefined, 'detail wrap');
-  const back = el('a', t('back'), 'back'); back.href = (staticRoute ? staticPath(currentLanguage) : (isBusinessPage ? 'business/' : './') + '?lang=' + currentLanguage) + '#properties'; if (staticRoute) back.href = staticUrl(currentLanguage,null)+'#properties'; section.append(back);
+  const back = el('a', t('back'), 'back'); back.href = staticPath(currentLanguage) + '#properties'; section.append(back);
   if (!property) { section.append(el('h1', t('notFound')), el('p', t('notFoundText'))); main.append(section); return; }
   const name = localizeProperty(property, 'name') || property.name;
   document.title = name + ' — BLAGO home';
